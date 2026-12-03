@@ -6,6 +6,8 @@ _libvirt_packages_to_install: |
     flatten | sort | unique
   }}
 
+_libvirt_system_daemon_users: "{{ libvirt_users | selectattr('system_daemon', 'defined') | selectattr('system_daemon', 'equalto', true) | list }}"
+
 # A domain's `disks` are a convenience DSL: each non-block disk's backing volume
 # is derived here into a faithful `libvirt_volumes` entry, so it is never declared
 # twice. Block disks back onto an existing device and get no volume.

@@ -6,6 +6,7 @@
       vars:
         libvirt_users:
           - name: molecule
+            system_daemon: true
 
         libvirt_domains:
           - name: my-node

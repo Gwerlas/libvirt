@@ -15,9 +15,18 @@
     append: true
     groups:
       - "{{ _libvirt_access_group }}"
-  loop: "{{ libvirt_users }}"
+  loop: "{{ _libvirt_system_daemon_users }}"
   loop_control:
     loop_var: _libvirt_user
+
+# Ansible becomes an unprivileged user other than the connecting one by granting
+# that user an ACL on its temporary files, which needs setfacl. The backends and
+# the TLS tasks below become each entry's user.
+- name: Users - Ensure setfacl is available to become the users
+  when: libvirt_users | map(attribute='name') | reject('equalto', ansible_facts.user_id) | list | length > 0
+  become: true
+  ansible.builtin.package:
+    name: acl
 
 # Each backend grants its own extra access (groups, per-user resources). Reached
 # from here rather than from the backend post-install so that `-t users` covers

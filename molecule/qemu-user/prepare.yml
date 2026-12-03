@@ -1,0 +1,41 @@
+---
+- name: Refresh packages
+  ansible.builtin.import_playbook: ../shared/prepare.yml
+
+# converge lists it next to molecule, to see what an entry that asks for the
+# system daemon gets that one that asks for nothing does not.
+- name: Create the user that drives the system daemon
+  hosts: all
+  tasks:
+    - name: Vmadmin user
+      become: true
+      ansible.builtin.user:
+        name: vmadmin
+        create_home: true
+
+    # verify starts each user's VM under its user manager with
+    # `systemd-run --user --machine=<user>@`, which goes through
+    # systemd-machined and talks to the user's session bus. Debian ships both
+    # apart, in systemd-container and dbus-user-session. They go in before
+    # converge lingers vmadmin, so that its manager starts with its bus socket.
+    - name: Systemd-machined and the user session bus are installed
+      become: true
+      ansible.builtin.package:
+        name: "{{ ['systemd-container'] + (['dbus-user-session'] if ansible_facts.os_family == 'Debian' else []) }}"
+
+    # molecule's manager started at its first login, before dbus-user-session
+    # was there, so it never opened its bus socket. The user scope runs
+    # systemctl --user, which reaches the manager through its private socket
+    # under XDG_RUNTIME_DIR, with no bus needed.
+    - name: Uid of molecule
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ ansible_facts.user_id }}"
+
+    - name: Molecule's user manager listens on its session bus
+      ansible.builtin.systemd:
+        name: dbus.socket
+        scope: user
+        state: started
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts.getent_passwd[ansible_facts.user_id][1] }}"

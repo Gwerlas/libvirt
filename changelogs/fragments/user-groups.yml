@@ -1,0 +1,19 @@
+---
+breaking_changes:
+  - >-
+    A ``libvirt_users`` entry no longer joins the ``libvirt`` group unless it
+    sets ``system_daemon: true``, and no entry joins the ``qemu`` group any more. A new
+    host, or a new user, gets ``kvm`` alone until the entry asks; a user already
+    in ``libvirt`` or ``qemu`` stays in it, as the role never removes a
+    membership. On Gentoo, a host whose entries do not set ``system_daemon: true``
+    loses the ``policykit`` USE flag on ``app-emulation/libvirt`` and
+    ``sys-apps/systemd`` at its next run, which rebuilds both
+    (`#37 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/37>`__).
+minor_changes:
+  - >-
+    Add the ``system_daemon`` key to a ``libvirt_users`` entry, which adds the user to
+    the ``libvirt`` group to drive ``qemu:///system``. Set a user's
+    ``qemu:///session`` ``default`` pool to autostart, so that it is active again
+    after a reboot. Install ``acl`` when an entry is not the
+    account Ansible connects as, so that Ansible can become that user
+    (`#37 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/37>`__).

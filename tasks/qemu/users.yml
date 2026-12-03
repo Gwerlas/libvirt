@@ -6,7 +6,6 @@
     append: true
     groups:
       - "{{ _libvirt_system_groups.kvm }}"
-      - "{{ _libvirt_system_groups.qemu }}"
   loop: "{{ libvirt_users }}"
   loop_control:
     loop_var: _libvirt_user
@@ -25,6 +24,7 @@
     libvirt_pools:
       - name: default
         type: dir
+        autostart: true
         target:
           path: "{{ ansible_user_dir + '/.local/share/libvirt/images' }}"
           permissions:

@@ -22,15 +22,24 @@ argument_specs:
         elements: str
         default: [libvirtd, clients]
       libvirt_users:
-        description: Users granted libvirt access.
+        description: >-
+          Users granted access to libvirt. Every entry gets the kvm group,
+          which opens /dev/kvm, and a default pool for its qemu:///session.
         type: list
         elements: dict
         default: []
         options:
           name:
-            description: User name to add to the libvirt and kvm groups.
+            description: User name to add to the kvm group, and to the libvirt group when C(system_daemon) is true.
             type: str
             required: true
+          system_daemon:
+            description: >-
+              Lets the user drive the system daemon, qemu:///system, by adding
+              the user to the libvirt group. That is as good as root on the
+              host. The role puts no user in the group QEMU runs as.
+            type: bool
+            default: false
           ca_file:
             description: Path on the controller to the CA certificate to deploy for the user.
             type: str

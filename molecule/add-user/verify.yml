@@ -14,24 +14,24 @@
       register: molecule_groups
       changed_when: false
 
-    # kvm/qemu come from the backend user tasks (tasks/qemu/users.yml), libvirt
+    # kvm comes from the backend user tasks (tasks/qemu/users.yml), libvirt
     # from tasks/users.yml itself: assert both so the split stays honest.
-    - name: The molecule user belongs to the libvirt, kvm and qemu groups
+    - name: The molecule user belongs to the libvirt and kvm groups, not to qemu
       vars:
         # The qemu group is named after the distribution (vars/debian-like.yml
-        # renames it libvirt-qemu), so accept either spelling.
+        # renames it libvirt-qemu), so reject either spelling.
         groups_got: "{{ molecule_groups.stdout.split() }}"
       ansible.builtin.assert:
         that:
           - "'libvirt' in groups_got"
           - "'kvm' in groups_got"
-          - groups_got | select('in', ['qemu', 'libvirt-qemu']) | length == 1
-        success_msg: molecule is a member of the libvirt, kvm and qemu groups
+          - groups_got | select('in', ['qemu', 'libvirt-qemu']) | length == 0
+        success_msg: molecule is a member of the libvirt and kvm groups only
         fail_msg: molecule groups are {{ molecule_groups.stdout }}
 
     # The libvirt group exists on Gentoo only because policykit was requested,
-    # which the role does only when a user has to be granted.
-    - name: Gentoo builds libvirt and systemd with policykit once a user is listed
+    # which the role does only when an entry sets `system_daemon: true`.
+    - name: Gentoo builds libvirt and systemd with policykit once an entry sets system_daemon
       when: "'gentoo' in group_names"
       ansible.builtin.command:
         argv:

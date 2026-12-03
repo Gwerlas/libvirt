@@ -19,6 +19,6 @@ provisioner:
   playbooks:
     create: ../shared/create.yml
     destroy: ../shared/destroy.yml
-    prepare: ../shared/prepare.yml
+    prepare: prepare.yml
 verifier:
   name: ansible

@@ -9,6 +9,7 @@
       vars:
         libvirt_users:
           - name: molecule
+            system_daemon: true
 
         libvirt_pools:
           - name: home-dir

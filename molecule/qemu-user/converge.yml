@@ -6,6 +6,8 @@
       vars:
         libvirt_users:
           - name: molecule
+          - name: vmadmin
+            system_daemon: true
 
         libvirt_uri: qemu:///session
 
@@ -28,3 +30,17 @@
                 pool: data-dir
             interfaces:
               - type: user
+
+# A user's VMs run under its user manager, which linger starts without a
+# login. Reached through become only, the session daemon inherits a core file
+# size limit of 0 on the RHEL-likes and libvirt cannot start a VM. Linger comes
+# after the role: a manager started before the role put vmadmin in kvm would
+# keep its old groups, and Debian's /dev/kvm is not open to others.
+- name: Vmadmin user manager runs without a login session
+  hosts: all
+  tasks:
+    - name: Vmadmin lingers
+      become: true
+      ansible.builtin.command:
+        cmd: loginctl enable-linger vmadmin
+        creates: /var/lib/systemd/linger/vmadmin

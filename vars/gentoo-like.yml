@@ -7,9 +7,9 @@ _libvirt_use_flags:
         # an object and the sort in package.use.j2 then fails.
         - "{{ libvirt_manage_firewall | ternary(['firewalld'], []) }}"
         # policykit is what pulls acct-group/libvirt, so it is the flag that
-        # creates the group users.yml adds libvirt_users to. No users, no group
-        # to join, and the role drives libvirt as root.
-        - "{{ (libvirt_users | length > 0) | ternary(['policykit'], []) }}"
+        # creates the group users.yml adds the users who drive the system daemon
+        # to. None, no group to join, and the role drives libvirt as root.
+        - "{{ (_libvirt_system_daemon_users | length > 0) | ternary(['policykit'], []) }}"
         - libvirtd
         - numa
         - pcap
@@ -29,7 +29,7 @@ _libvirt_use_flags:
     # systemd profile and needs the flag there too. Same condition, so the
     # package renders no line at all when no user has to reach the daemon.
     - package: sys-apps/systemd
-      use: "{{ (libvirt_users | length > 0) | ternary(['policykit'], []) }}"
+      use: "{{ (_libvirt_system_daemon_users | length > 0) | ternary(['policykit'], []) }}"
   clients:
     - package: app-emulation/libvirt
       use:

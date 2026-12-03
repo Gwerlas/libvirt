@@ -13,3 +13,99 @@
         that:
           - "'my-node' in result"
           - result['my-node'].state == "running"
+
+- name: Verify what each user gets
+  hosts: all
+  gather_facts: false
+  vars:
+    expected_groups:
+      molecule: [kvm]
+      vmadmin: [kvm, libvirt]
+  tasks:
+    - name: Read the groups of each user
+      ansible.builtin.command:
+        cmd: id -nG {{ item }}
+      loop: "{{ expected_groups.keys() | list }}"
+      register: user_groups
+      changed_when: false
+
+    # The qemu group is named libvirt-qemu on Debian, hence both spellings.
+    - name: A user gets kvm, and libvirt only when it asks to drive the system daemon
+      vars:
+        got: "{{ item.stdout.split() | select('in', ['kvm', 'libvirt', 'qemu', 'libvirt-qemu']) | sort }}"
+      ansible.builtin.assert:
+        that:
+          - got == expected_groups[item.item] | sort
+        fail_msg: "{{ item.item }} is in {{ got }}"
+      loop: "{{ user_groups.results }}"
+
+    - name: Read the default session pool of each user
+      become: true
+      become_user: "{{ item }}"
+      ansible.builtin.command:
+        cmd: virsh --connect qemu:///session pool-info default
+      loop: "{{ expected_groups.keys() | list }}"
+      register: session_pools
+      changed_when: false
+
+    - name: A default session pool is running and set to autostart
+      ansible.builtin.assert:
+        that:
+          - item.stdout is search('State:\s+running')
+          - item.stdout is search('Autostart:\s+yes')
+        fail_msg: "{{ item.item }}: {{ item.stdout }}"
+      loop: "{{ session_pools.results }}"
+
+    - name: Describe a VM for each user
+      become: true
+      ansible.builtin.copy:
+        dest: "/tmp/session-{{ item }}.xml"
+        mode: "0644"
+        content: |
+          <domain type='kvm'>
+            <name>session-{{ item }}</name>
+            <memory unit='MiB'>64</memory>
+            <os><type arch='x86_64'>hvm</type></os>
+          </domain>
+      loop: "{{ expected_groups.keys() | list }}"
+
+    # A daemon the role started through become has no login session behind it:
+    # stop it, so that virsh starts the one the user's own manager runs.
+    - name: Stop the session daemons the role started
+      become: true
+      ansible.builtin.command:
+        cmd: pkill --euid {{ item }} --exact virtqemud
+      loop: "{{ expected_groups.keys() | list }}"
+      register: stopped_daemons
+      changed_when: stopped_daemons.rc == 0
+      failed_when: stopped_daemons.rc > 1
+
+    # Under the user's manager, as a user who logs in or lingers is: reached
+    # through become, the RHEL-likes give the daemon a core file size limit of 0
+    # and libvirt cannot start the VM.
+    - name: Start a VM in each user session
+      become: true
+      ansible.builtin.command:
+        argv:
+          - systemd-run
+          - --user
+          - "--machine={{ item }}@"
+          - --wait
+          - --pipe
+          - --collect
+          - sh
+          - -c
+          - >-
+            virsh --connect qemu:///session define /tmp/session-{{ item }}.xml &&
+            virsh --connect qemu:///session start session-{{ item }} &&
+            virsh --connect qemu:///session domstate session-{{ item }}
+      loop: "{{ expected_groups.keys() | list }}"
+      register: started_vms
+      changed_when: false
+
+    - name: The VM runs
+      ansible.builtin.assert:
+        that:
+          - item.stdout is search('running\s*$')
+        fail_msg: "{{ item.item }}: {{ item.stdout }}"
+      loop: "{{ started_vms.results }}"
