@@ -31,9 +31,10 @@ platforms:
   - name: alma10
     image_url: https://repo.almalinux.org/almalinux/10/cloud/x86_64/images/AlmaLinux-10-GenericCloud-latest.x86_64.qcow2
 
-  # Fedora — N and N-1
-  - name: fedora43
-    image_url: https://download.fedoraproject.org/pub/fedora/linux/releases/43/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-43-1.6.x86_64.qcow2
+  # Fedora — the maintained releases
+  # Fedora 43 reached its end of life on 2026-12-01. Fedora 45 is left out: it
+  # ships Python 3.15, where Ansible modules only run from ansible-core 2.22 on,
+  # and the Molecule toolchain here provides 2.21. Add it once that moves.
   - name: fedora44
     image_url: https://download.fedoraproject.org/pub/fedora/linux/releases/44/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-44-1.7.x86_64.qcow2
 
