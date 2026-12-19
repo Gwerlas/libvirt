@@ -1,0 +1,8 @@
+---
+removed_features:
+  - >-
+    Debian 10 and Red Hat Enterprise Linux 7 no longer have role variables:
+    ``vars/debian10.yml`` and ``vars/redhat7-like.yml`` are deleted. Both
+    platforms left the supported list, so the cascade in ``tasks/facts.yml``
+    never loads them any more
+    (`#25 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/25>`__).

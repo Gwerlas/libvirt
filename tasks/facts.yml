@@ -12,8 +12,8 @@
     - "{{ ansible_facts.service_mgr }}.yml"                                                     # openrc,       systemd
     - "{{ ansible_facts.os_family | lower }}-like.yml"                                          # debian-like,  redhat-like, etc.
     - "{{ ansible_facts.distribution | lower }}.yml"                                            # debian,       fedora,      ubuntu
-    - "{{ ansible_facts.os_family | lower }}{{ ansible_facts.distribution_major_version }}-like.yml"  # redhat7-like
-    - "{{ ansible_facts.distribution | lower }}{{ ansible_facts.distribution_major_version }}.yml"    # debian10
+    - "{{ ansible_facts.os_family | lower }}{{ ansible_facts.distribution_major_version }}-like.yml"  # redhat9-like, none yet
+    - "{{ ansible_facts.distribution | lower }}{{ ansible_facts.distribution_major_version }}.yml"    # debian12
     - "{{ ansible_facts.distribution | lower }}-{{ ansible_facts.distribution_release | lower }}.yml" # ubuntu-bionic
   loop_control:
     loop_var: _libvirt_vars_file
