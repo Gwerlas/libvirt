@@ -23,13 +23,14 @@ galaxy_info:
         - "10"
     - name: Fedora
       versions:
-        - all
+        - "44"
     - name: Gentoo
       versions:
         - all
     - name: Ubuntu
       versions:
-        - all
+        - jammy
+        - noble
 
   galaxy_tags:
     - libvirt
