@@ -27,8 +27,6 @@ provisioner:
       bookworm:
         libvirt_firewall_zone: null
   playbooks:
-    create: ../shared/create.yml
-    destroy: ../shared/destroy.yml
     prepare: ../shared/prepare.yml
 verifier:
   name: ansible

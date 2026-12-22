@@ -3,8 +3,6 @@ dependency:
   name: galaxy
 driver:
   name: default
-# Tests every supported platform from molecule/shared/platforms.yml with the
-# role's defaults. Nested guests need headroom, hence 2 GiB minimum.
 platforms:
   - name: archlinux
     groups:
@@ -58,8 +56,6 @@ platforms:
 provisioner:
   name: ansible
   playbooks:
-    create: ../shared/create.yml
-    destroy: ../shared/destroy.yml
     prepare: ../shared/prepare.yml
 verifier:
   name: ansible

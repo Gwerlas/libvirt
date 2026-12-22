@@ -26,8 +26,5 @@ provisioner:
     host_vars:
       alma9:
         libvirt_firewall_zone: work
-  playbooks:
-    create: ../shared/create.yml
-    destroy: ../shared/destroy.yml
 verifier:
   name: ansible

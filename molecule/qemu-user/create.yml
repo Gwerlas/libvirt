@@ -1,0 +1,3 @@
+---
+- name: Create
+  ansible.builtin.import_playbook: gwerlas.system.molecule_create

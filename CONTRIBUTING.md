@@ -147,82 +147,25 @@ you need:
 
 * libvirt + KVM with **nested virtualisation enabled** on the host
 * molecule + molecule-plugins
-* the `community.libvirt`, `community.general` and `ansible.posix` collections
+* the collections of `requirements.yml`, which Molecule installs into
+  `.ansible/collections` at the start of each run, at the version that file
+  pins. The VMs are created, prepared and destroyed by the playbooks of the
+  `gwerlas.system` collection.
 
-The role's own test VMs run libvirt themselves and boot **inner** domains, so the
-host must expose hardware virtualisation to the guests. `create.yml` defines the
-VMs with `<cpu mode='host-passthrough'/>` so the guest sees the host's `vmx`/`svm`
-flag; make sure nesting is on:
+The role's own test VMs run libvirt themselves and boot **inner** domains, so
+the host must expose hardware virtualisation to the guests. Check that nesting
+is on:
 
 ```sh
 cat /sys/module/kvm_intel/parameters/nested   # or kvm_amd — must print Y or 1
 ```
 
-libvirt connection and storage pool
------------------------------------
-
-`create.yml` / `destroy.yml` honour four environment variables, with sensible
-defaults when unset:
-
-| Variable               | Default              | Purpose                         |
-| ---------------------- | -------------------- | ------------------------------- |
-| `LIBVIRT_DEFAULT_URI`  | `qemu:///system`     | libvirt connection URI          |
-| `LIBVIRT_DEFAULT_POOL` | `default`            | name of the storage pool to use |
-| `MOLECULE_MEMORY`      | the platform's value | GB of RAM per VM                |
-| `MOLECULE_VCPUS`       | the platform's value | vCPUs per VM                    |
-
-`LIBVIRT_DEFAULT_URI` is the standard libvirt env var; `LIBVIRT_DEFAULT_POOL` is
-local to this project but follows the same naming convention.
-
-`MOLECULE_MEMORY` and `MOLECULE_VCPUS` override what the scenario asks for,
-which is what you want when a VM has to boot domains of its own rather than
-just run the daemon. They apply to every platform of the run, so pair them with
-`-p`: `default` and `tls` create twelve VMs each, and twelve times eight
-gigabytes is not a number your workstation has.
-
-Those two scenarios run the whole matrix, which is eleven platforms at 2 GB
-plus gentoo at 8 GB and 8 vCPU — 30 GB for a full run. gentoo is sized apart
-because it is the only platform that compiles libvirt and qemu rather than
-installing them.
-
-```sh
-MOLECULE_MEMORY=8 MOLECULE_VCPUS=4 molecule test -s attached-volume -p trixie
-```
-
-`-p` is how a run is narrowed to one platform; trimming `platforms:` in a
-`molecule.yml` is not, and with those two variables there is no reason left to
-open that file for a single run.
-
-Recommended setup if the system pool sits on a small partition: create a
-dedicated pool on a larger filesystem and point molecule at it. For example:
-
-```sh
-install -d -m 2775 -g qemu $HOME/.local/share/molecule/images
-virsh -c qemu:///system pool-define-as molecule dir --target $HOME/.local/share/molecule/images
-virsh -c qemu:///system pool-autostart molecule
-virsh -c qemu:///system pool-start molecule
-
-export LIBVIRT_DEFAULT_POOL=molecule
-molecule test
-```
-
-The directory must be reachable by the `qemu` user (group `qemu` + setgid parent
-works, provided your user is in `qemu`).
-
-The pool also caches the cloud images the VMs are cloned from, one per platform,
-as `molecule-image-<platform>-<id>.qcow2`. `<id>` fingerprints the
-`Last-Modified` and `Content-Length` the publisher serves for the image URL,
-read with a `HEAD` before every create. Most platforms track a rolling `latest/`
-or `current/` URL whose file name never changes, so the name alone cannot say
-whether the cache is still the published image; those two headers can. A
-republished image gets a new fingerprint, hence a new volume, and the one it
-supersedes is deleted on the same run.
-
-The sweep only ever considers `molecule-image-<platform>-*` volumes, for the
-platform being created — `LIBVIRT_DEFAULT_POOL` may well be your own `default`
-pool, and it is also the pool `gwerlas.system` caches into, sharing the images
-of the platforms both roles declare. Nothing outside that prefix is a candidate,
-and neither is the image of another platform.
+The collection's [Molecule
+toolchain](https://gitlab.com/yoanncolin/ansible/collections/system/-/blob/main/docs/dev/molecule.md)
+page holds the rest: the environment variables that pick the libvirt connection,
+the storage pool and the size of the VMs, the image cache, and how to run on a
+user's libvirt session. Pair `MOLECULE_MEMORY` and `MOLECULE_VCPUS` with `-p`,
+as `default` and `tls` create eleven VMs each.
 
 Run tests
 ---------
@@ -310,15 +253,16 @@ second converge catches.
 Supporting a new distribution / version
 ---------------------------------------
 
-The cloud images for the supported platforms live in
-[`molecule/shared/platforms.yml`][platforms]; `create.yml` resolves the image URL
-at runtime via a `lookup` on it. Add an entry there, then reference it by name
-(plus any `groups` / `memory` / `extra_disks` override) from the relevant
-scenario's `molecule.yml`. `meta/main.yml`'s `galaxy_info.platforms` is
-hand-maintained — update it too if the new platform is officially supported.
+The cloud images of the platforms are listed by the collection, in
+[`playbooks/vars/molecule_platforms.yml`](https://gitlab.com/yoanncolin/ansible/collections/system/-/blob/main/playbooks/vars/molecule_platforms.yml).
+Name the platform in the `molecule.yml` of each scenario that runs on it, with
+its `groups` and any `memory`, `vcpus` or `extra_disks` override. A platform the
+list lacks is added to the collection first, then this role moves its pin in
+`requirements.yml`. `meta/main.yml`'s `galaxy_info.platforms` is hand-maintained
+— update it too if the new platform is officially supported.
 
-`molecule/shared/` also hosts the `create.yml` / `destroy.yml` / `prepare.yml`
-playbooks every scenario points at via `provisioner.playbooks`; molecule ignores
+`molecule/shared/prepare.yml` is the one playbook the scenarios share: it
+imports the collection's `molecule_prepare` and adds firewalld. Molecule ignores
 the directory as a scenario because it carries no `molecule.yml`.
 
 Target properties: `vars/` files and issue labels
@@ -414,4 +358,3 @@ visible.
 <!-- Links section -->
 [var-naming]: https://docs.ansible.com/projects/lint/rules/var-naming/
 [Gitlab]: https://gitlab.com/gwerlas/ansible/roles/libvirt/-/merge_requests
-[platforms]: molecule/shared/platforms.yml

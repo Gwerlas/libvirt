@@ -1,71 +1,24 @@
 ---
-# Minimal preparation shared by every libvirt scenario. The role installs its own
-# dependencies; here we only bring the VM to a baseline before converge:
-#  - refresh/upgrade packages (Arch is rolling, so a full `pacman -Syu` is
-#    mandatory; Debian/Ubuntu need a dist-upgrade; EL/Fedora only a cache refresh;
-#    Gentoo a Portage tree sync and a Portage able to install what follows),
-#  - reboot when a new kernel was pulled,
-#  - install firewalld. The libvirt role only *adds its own rules* when
-#    libvirt_manage_firewall is true; providing firewalld is the operator's job
-#    (here, the test baseline). EL/Fedora cloud images already ship and run it.
-- name: Prepare
+- name: Bring the VMs to the toolchain's baseline
+  ansible.builtin.import_playbook: gwerlas.system.molecule_prepare
+
+# The libvirt role only adds its own rules when libvirt_manage_firewall is
+# true; providing firewalld is the operator's job, here the test baseline's.
+# EL and Fedora cloud images already ship and run it.
+- name: Provide firewalld
   hosts: all
   become: true
   tasks:
-    - name: Upgrade Debian-like systems
-      when: ansible_facts.os_family == "Debian"
-      ansible.builtin.apt:
-        update_cache: true
-        upgrade: dist
-      register: prepare_upgrade
-
-    - name: Refresh EL/Fedora metadata
-      when: ansible_facts.os_family == "RedHat"
-      ansible.builtin.dnf:
-        update_cache: true
-
-    - name: Upgrade Arch Linux
-      when: ansible_facts.os_family == "Archlinux"
-      community.general.pacman:
-        update_cache: true
-        upgrade: true
-      register: prepare_upgrade_arch
-
-    - name: Prepare Portage
+    # firewalld requires them on nftables, and Portage will not set a USE flag
+    # on its own. The role declares the same for its own emerge, but that
+    # happens after this play, and firewalld is installed here.
+    - name: Declare the USE flags firewalld requires
       when: ansible_facts.os_family == "Gentoo"
-      block:
-        - name: Sync the Portage tree
-          community.general.portage:
-            sync: web
-
-        # The cloudinit image ships the official binhost in binrepos.conf but
-        # leaves getbinpkg off, so Portage ignores it and builds every
-        # dependency from source. Enabling a binhost is host policy, which here
-        # is the test baseline's job.
-        - name: Pull binary packages from the binhost the image declares
-          ansible.builtin.lineinfile:
-            path: /etc/portage/make.conf
-            line: FEATURES="${FEATURES} getbinpkg"
-            regexp: ^FEATURES="\$\{FEATURES\} getbinpkg"$
-
-        # firewalld requires them on nftables, and Portage will not set a USE
-        # flag on its own. The role declares the same for its own emerge, but
-        # that happens after this play, and firewalld is installed here.
-        - name: Declare the USE flags firewalld requires
-          ansible.builtin.copy:
-            dest: /etc/portage/package.use/molecule
-            content: |
-              net-firewall/nftables json python xtables
-            mode: "0644"
-
-    # A full upgrade can pull a new kernel. Without a reboot the running kernel
-    # and the upgraded userspace mismatch — on Arch this breaks nftables (cache
-    # initialization failed), and firewalld then refuses to start.
-    - name: Reboot after a system upgrade
-      when: >-
-        (prepare_upgrade.changed | default(false)) or
-        (prepare_upgrade_arch.changed | default(false))
-      ansible.builtin.reboot:
+      ansible.builtin.copy:
+        dest: /etc/portage/package.use/molecule
+        content: |
+          net-firewall/nftables json python xtables
+        mode: "0644"
 
     - name: Ensure firewalld is installed
       ansible.builtin.package:
