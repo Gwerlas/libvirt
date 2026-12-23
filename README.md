@@ -52,6 +52,10 @@ that lists its users: name root and each user of `libvirt_users`, here
 [Users](docs/users.md) recommends, name it too: Ansible then runs
 `sudo -u operator`.
 
+Each user of `libvirt_users` must be listed by `getent passwd`: a local
+account, or a directory with enumeration. A user that only a directory
+service without enumeration (sssd or LDAP) knows is reported missing.
+
 To hand its temporary files to an unprivileged user, Ansible needs one of
 `setfacl`, pipelining or `allow_world_readable_tmpfiles`. The role installs
 `acl` when an entry is a user other than the operator, so You set neither of the

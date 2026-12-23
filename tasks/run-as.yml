@@ -1,10 +1,15 @@
 ---
 - name: Run as - Get user informations
-  ansible.builtin.command:
-    cmd: "getent passwd {{ _libvirt_user.name }}"
-  register: _libvirt_passwd_entry
-  changed_when: false
-  check_mode: false
+  ansible.builtin.getent:
+    database: passwd
+
+# Not a `key` lookup: it would replace the whole table that the pool tasks read.
+- name: Run as - The user exists
+  ansible.builtin.assert:
+    that:
+      - _libvirt_user.name in ansible_facts.getent_passwd
+    fail_msg: "The user {{ _libvirt_user.name }} does not exist on the host."
+    quiet: true
 
 - name: Run as
   become: true
@@ -14,8 +19,9 @@
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ _libvirt_task_file }}"
       vars:
         ansible_user_id: "{{ _libvirt_user.name }}"
-        ansible_user_uid: "{{ (_libvirt_passwd_entry.stdout | split(':'))[2] }}"
-        ansible_user_gid: "{{ (_libvirt_passwd_entry.stdout | split(':'))[3] }}"
-        ansible_user_gecos: "{{ (_libvirt_passwd_entry.stdout | split(':'))[4] }}"
-        ansible_user_dir: "{{ (_libvirt_passwd_entry.stdout | split(':'))[5] }}"
-        ansible_user_shell: "{{ (_libvirt_passwd_entry.stdout | split(':'))[6] }}"
+        # The first field of a getent_passwd entry is the password placeholder.
+        ansible_user_uid: "{{ ansible_facts.getent_passwd[_libvirt_user.name][1] }}"
+        ansible_user_gid: "{{ ansible_facts.getent_passwd[_libvirt_user.name][2] }}"
+        ansible_user_gecos: "{{ ansible_facts.getent_passwd[_libvirt_user.name][3] }}"
+        ansible_user_dir: "{{ ansible_facts.getent_passwd[_libvirt_user.name][4] }}"
+        ansible_user_shell: "{{ ansible_facts.getent_passwd[_libvirt_user.name][5] }}"
