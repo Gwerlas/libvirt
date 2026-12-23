@@ -49,6 +49,30 @@
         that:
           - "'default' not in session_pools.list_pools"
 
+    - name: Read the dnsmasq configuration the role leaves
+      # Debian 12 is the platform where the role binds dnsmasq by default.
+      when: ansible_facts.distribution == 'Debian' and ansible_facts.distribution_major_version == '12'
+      block:
+        - name: Read dnsmasq.conf
+          ansible.builtin.slurp:
+            src: /etc/dnsmasq.conf
+          register: dnsmasq_conf
+
+        - name: Read the dnsmasq drop-in
+          ansible.builtin.slurp:
+            src: /etc/dnsmasq.d/libvirt.conf
+          register: dnsmasq_dropin
+
+        # The files are read as text because no dnsmasq option reports the
+        # file a setting came from.
+        - name: DNSMasq binds its interfaces from a drop-in, not from dnsmasq.conf
+          ansible.builtin.assert:
+            that:
+              - dnsmasq_dropin.content | b64decode is search('(?m)^bind-interfaces$')
+              - dnsmasq_dropin.content | b64decode is search('(?m)^interface=')
+              - dnsmasq_conf.content | b64decode is not search('(?m)^bind-interfaces')
+              - dnsmasq_conf.content | b64decode is not search('(?m)^interface=')
+
     - name: A wrong type stops the run before any task
       block:
         - name: Run the role with a string where libvirt_users expects a list

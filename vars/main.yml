@@ -28,6 +28,12 @@ _libvirt_volumes_to_create: |
   {{ ns.volumes }}
 
 # Networking
+# A directory of drop-ins that dnsmasq reads: Debian and Ubuntu start it with
+# `-7 /etc/dnsmasq.d`, Fedora and EL enable `conf-dir` in dnsmasq.conf. Empty
+# where neither is so (Arch, Gentoo), and the settings are then edited in
+# dnsmasq.conf.
+_libvirt_dnsmasq_conf_dir: ""
+
 _libvirt_default_dnsmasq_management_method: none
 
 _libvirt_dnsmasq_management_method: |-

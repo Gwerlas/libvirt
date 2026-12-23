@@ -1,4 +1,6 @@
 ---
+_libvirt_dnsmasq_conf_dir: /etc/dnsmasq.d
+
 _libvirt_packages:
   libvirtd:
     # bridge-utils (brctl) was dropped from EL9+ and is no longer needed:

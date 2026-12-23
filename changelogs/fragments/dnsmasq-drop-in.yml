@@ -1,0 +1,8 @@
+---
+bugfixes:
+  - >-
+    ``libvirt_dnsmasq_management_method: bind`` moves its settings to
+    ``/etc/dnsmasq.d/libvirt.conf`` where dnsmasq reads that directory
+    (Debian, Ubuntu and the Red Hat family). The role removes the lines an
+    earlier version wrote in ``dnsmasq.conf``
+    (`#20 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/20>`__).

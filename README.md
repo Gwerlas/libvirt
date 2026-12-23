@@ -19,7 +19,10 @@ it usable right away:
   network and a disk without further setup;
 - where the distribution's packages do not work out of the box, the role fixes
   what stops them, and nothing more — on Debian 12, the system dnsmasq is bound
-  to its own interfaces so that it leaves libvirt's networks alone.
+  to its own interfaces so that it leaves libvirt's networks alone. The
+  settings are in `/etc/dnsmasq.d/libvirt.conf` where dnsmasq reads that
+  directory (Debian, Ubuntu and the Red Hat family), and in `dnsmasq.conf`
+  itself elsewhere.
 
 One more change is made today and is on its way out, because nothing needs
 it: the QEMU security driver written in `qemu.conf`.

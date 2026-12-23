@@ -11,31 +11,70 @@
   when: _libvirt_dnsmasq_management_method == 'bind'
   become: true
   notify: Restart dnsmasq service
+  vars:
+    _libvirt_dnsmasq_interfaces: |
+      {{
+        ansible_facts.interfaces |
+        map('replace', '-', '_') |
+        reject('search', '^vnet') |
+        map('extract', ansible_facts) |
+        selectattr('type', 'in', libvirt_dnsmasq_interface_types) |
+        map(attribute='device')
+      }}
   block:
-    - name: Services - DNSMasq bind interfaces
-      ansible.builtin.lineinfile:
-        path: /etc/dnsmasq.conf
-        line: bind-interfaces
-        regexp: '^#?bind-interfaces'
-        mode: "0644"
+    - name: Services - DNSMasq drop-in
+      when: _libvirt_dnsmasq_conf_dir | length > 0
+      block:
+        - name: Services - DNSMasq bind the interfaces
+          ansible.builtin.copy:
+            dest: "{{ _libvirt_dnsmasq_conf_dir }}/libvirt.conf"
+            content: |
+              bind-interfaces
+              {% for _libvirt_interface in _libvirt_dnsmasq_interfaces %}
+              interface={{ _libvirt_interface }}
+              {% endfor %}
+            mode: "0644"
 
-    - name: Services - DNSMasq ethernet interfaces
-      ansible.builtin.lineinfile:
-        path: /etc/dnsmasq.conf
-        line: interface={{ _libvirt_interface }}
-        insertafter: '^#?interface='
-        mode: "0644"
-      loop: |
-        {{
-          ansible_facts.interfaces |
-          map('replace', '-', '_') |
-          reject('search', '^vnet') |
-          map('extract', ansible_facts) |
-          selectattr('type', 'in', libvirt_dnsmasq_interface_types) |
-          map(attribute='device')
-        }}
-      loop_control:
-        loop_var: _libvirt_interface
+        # Earlier versions of the role wrote their settings in dnsmasq.conf: they
+        # turned the distribution's `#bind-interfaces` into an active line and
+        # added `interface=` lines. The role cannot tell such a line from one an
+        # admin wrote.
+        - name: Services - DNSMasq comment the bind-interfaces line an earlier version wrote
+          ansible.builtin.replace:
+            path: /etc/dnsmasq.conf
+            regexp: '^bind-interfaces$'
+            replace: '#bind-interfaces'
+
+        - name: Services - DNSMasq remove the interface lines an earlier version wrote
+          ansible.builtin.lineinfile:
+            path: /etc/dnsmasq.conf
+            line: interface={{ _libvirt_interface }}
+            state: absent
+          loop: "{{ _libvirt_dnsmasq_interfaces }}"
+          loop_control:
+            loop_var: _libvirt_interface
+
+    # This distribution's dnsmasq.conf enables no conf-dir, and nothing else
+    # makes dnsmasq read a directory, so the settings go in the file itself.
+    - name: Services - DNSMasq in place
+      when: _libvirt_dnsmasq_conf_dir | length == 0
+      block:
+        - name: Services - DNSMasq bind interfaces
+          ansible.builtin.lineinfile:
+            path: /etc/dnsmasq.conf
+            line: bind-interfaces
+            regexp: '^#?bind-interfaces'
+            mode: "0644"
+
+        - name: Services - DNSMasq ethernet interfaces
+          ansible.builtin.lineinfile:
+            path: /etc/dnsmasq.conf
+            line: interface={{ _libvirt_interface }}
+            insertafter: '^#?interface='
+            mode: "0644"
+          loop: "{{ _libvirt_dnsmasq_interfaces }}"
+          loop_control:
+            loop_var: _libvirt_interface
 
 - name: Services - Enable and start
   when: ansible_facts.service_mgr != 'systemd'

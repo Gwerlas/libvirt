@@ -5,6 +5,8 @@ _libvirt_os_users:
 _libvirt_os_groups:
   qemu: libvirt-qemu
 
+_libvirt_dnsmasq_conf_dir: /etc/dnsmasq.d
+
 _libvirt_packages:
   libvirtd:
     - bridge-utils
