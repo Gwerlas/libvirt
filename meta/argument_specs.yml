@@ -14,13 +14,13 @@ argument_specs:
         type: list
         elements: str
         default: [qemu]
+        choices: [qemu]
       libvirt_install:
-        description: >-
-          Parts of the project to install, among C(libvirtd), C(clients),
-          C(virt-manager), C(gnome-boxes) and C(qemu).
+        description: Parts of the project to install.
         type: list
         elements: str
         default: [libvirtd, clients]
+        choices: [libvirtd, clients, virt-manager, gnome-boxes, qemu]
       libvirt_users:
         description: >-
           Users granted access to libvirt. Every entry gets the kvm group,
@@ -170,6 +170,7 @@ argument_specs:
         type: list
         elements: str
         default: [qemu]
+        choices: [qemu]
       libvirt_uri:
         description: Libvirt connection URI.
         type: str
@@ -219,3 +220,4 @@ argument_specs:
         type: list
         elements: str
         default: [qemu]
+        choices: [qemu]

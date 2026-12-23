@@ -52,11 +52,6 @@ _libvirt_use_flags:
         - spice
         - usbredir
         - virgl
-  lxc:
-    - package: app-emulation/libvirt
-      use:
-        - fuse
-        - lxc
   qemu:
     - package: app-emulation/libvirt
       use:

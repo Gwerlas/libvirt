@@ -10,7 +10,7 @@
 # modular split alone.
 
 _HELPERS = ['virtlogd', 'virtlockd', 'virtnetworkd', 'virtnodedevd', 'virtstoraged']
-_BACKEND_DAEMONS = {'qemu': 'virtqemud', 'lxc': 'virtlxcd'}
+_BACKEND_DAEMONS = {'qemu': 'virtqemud'}
 _MODULAR_PROBES = ['virtproxyd.socket', 'virtqemud.socket']
 
 
@@ -24,7 +24,7 @@ class FilterModule(object):
         ``unit_files`` is the list of lines produced by
         ``systemctl list-unit-files --type=service,socket`` (only the first
         column, the unit name, is used). ``backends`` is the list of enabled
-        libvirt backends (``qemu``, ``lxc``).
+        libvirt backends (``qemu``).
 
         Returns a dict with:
           * ``modular``       - whether the host runs the modular daemons;

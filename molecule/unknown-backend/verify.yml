@@ -1,0 +1,12 @@
+---
+- name: Verify the refusals changed nothing
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+
+    - name: No libvirt package was installed
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages.keys() | select('match', '^libvirt') | list | length == 0

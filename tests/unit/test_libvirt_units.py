@@ -119,10 +119,3 @@ def test_tcp_socket_absent_yields_none():
 
 def test_legacy_has_no_tcp_socket():
     assert layout(LEGACY)['tcp_socket'] is None
-
-
-def test_lxc_backend_adds_its_daemon():
-    result = layout(MODULAR + units('virtlxcd.service', 'virtlxcd.socket'),
-                    backends=['qemu', 'lxc'])
-    assert 'virtlxcd.socket' in result['boot_units']
-    assert 'virtlxcd.service' in result['restart_units']

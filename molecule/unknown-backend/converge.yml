@@ -1,0 +1,48 @@
+---
+# A backend the role has no tasks for, and a part of the project it does not
+# know, are refused by the role's argument spec. Each run is expected to fail
+# in the spec's validation task, and only there: a failure of any other task,
+# or the "accepted" task running, is not a refusal. verify.yml guards a
+# separate point, that a refusal comes before any install. It cannot tell the
+# fix from its absence, since the role fails before the packages either way.
+- name: Refused inputs
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Refuse the lxc backend
+      block:
+        - name: Run the role with lxc
+          ansible.builtin.include_role:
+            name: gwerlas.libvirt
+          vars:
+            libvirt_backends: [qemu, lxc]
+        - name: The role accepted lxc
+          ansible.builtin.fail:
+            msg: The role accepted a backend it has no tasks for
+      rescue:
+        - name: The spec refused the value
+          ansible.builtin.assert:
+            that:
+              - "'Validating arguments against arg spec' in ansible_failed_task.name"
+              - "'must be one or more of' in ansible_failed_result.msg"
+              - "'libvirt_backends' in ansible_failed_result.msg"
+              - "'lxc' in ansible_failed_result.msg"
+
+    - name: Refuse a mistyped libvirt_install
+      block:
+        - name: Run the role with a mistyped part
+          ansible.builtin.include_role:
+            name: gwerlas.libvirt
+          vars:
+            libvirt_install: [libvirtd, clientz]
+        - name: The role accepted clientz
+          ansible.builtin.fail:
+            msg: The role accepted an install part it does not know
+      rescue:
+        - name: The spec refused the value
+          ansible.builtin.assert:
+            that:
+              - "'Validating arguments against arg spec' in ansible_failed_task.name"
+              - "'must be one or more of' in ansible_failed_result.msg"
+              - "'libvirt_install' in ansible_failed_result.msg"
+              - "'clientz' in ansible_failed_result.msg"

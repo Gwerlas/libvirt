@@ -139,6 +139,10 @@ the include itself would drag the whole `post-install.yml` into `-t users`, so
 For the same reason nothing under `tasks/<backend>/` should carry a `users` tag
 of its own — it would never be selectable.
 
+A new backend also needs its name in the `choices` of `libvirt_backends` in
+`meta/argument_specs.yml`, in each of the three entry points (`main`,
+`provision` and `facts`), or the spec refuses it.
+
 Requirements
 ------------
 
@@ -187,6 +191,7 @@ molecule test -s qemu-user         # domains provisioned over qemu:///session
 molecule test -s firewall          # TCP service and migration range opened on request
 molecule test -s stale-ports       # empty inventory opens no port, mistyped range closed
 molecule test -s tls               # libvirtd TLS config, certs and TLS socket
+molecule test -s unknown-backend   # a backend or install part the role lacks is refused before any change
 ```
 
 The `libvirt_units` filter (`filter_plugins/libvirt_units.py`) resolves the

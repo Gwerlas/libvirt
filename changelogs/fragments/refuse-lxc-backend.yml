@@ -1,0 +1,10 @@
+---
+bugfixes:
+  - >-
+    ``libvirt_backends`` and ``libvirt_install`` now refuse a value the role
+    does not handle, before it changes anything. The ``lxc`` backend, which
+    never had tasks and so failed late on a missing file, is refused: an
+    inventory that lists it now stops at once with a message naming the
+    accepted values, and its packages are gone from the Gentoo variables.
+    A mistyped ``libvirt_install`` entry stops the same way.
+    (`#24 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/24>`__)
