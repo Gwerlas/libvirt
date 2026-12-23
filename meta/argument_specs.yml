@@ -109,8 +109,9 @@ argument_specs:
       libvirt_firewall_backend:
         description: >-
           Firewalld packet filtering backend to install and select, the
-          distribution's own when unset.
+          distribution's own when null.
         type: str
+        default: null
       libvirt_pools:
         description: List of storage pools to create.
         type: list

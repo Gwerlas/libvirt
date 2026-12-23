@@ -4,3 +4,6 @@ libvirt_firewall_migration: false
 
 # null: firewalld's default zone
 libvirt_firewall_zone: null
+
+# null: the backend firewalld's distribution ships
+libvirt_firewall_backend: null

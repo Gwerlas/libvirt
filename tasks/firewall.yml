@@ -51,7 +51,7 @@
         - Warn about the closed migration ports
 
     - name: Firewall - Backend
-      when: libvirt_firewall_backend is defined
+      when: libvirt_firewall_backend is not none
       block:
         - name: Firewall - Backend - Packages
           ansible.builtin.package:

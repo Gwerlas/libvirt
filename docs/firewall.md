@@ -6,7 +6,7 @@ Firewall
 | `libvirt_manage_firewall`    | `true`    | Whether to manage firewalld rules                         |
 | `libvirt_firewall_migration` | `false`   | Whether to open the live migration data port range        |
 | `libvirt_firewall_zone`      | `null`    | Firewalld zone to use; `null` is firewalld's default zone |
-| `libvirt_firewall_backend`   | _(unset)_ | Firewalld packet filtering backend to install and select  |
+| `libvirt_firewall_backend`   | `null`    | Firewalld packet filtering backend to install and select  |
 
 With no variable set, the role opens nothing. When `libvirt_manage_firewall` is
 `true`, it enables:
@@ -46,8 +46,9 @@ upgrading to 1.0.0.
 
 Set `libvirt_firewall_backend` to pick firewalld's packet filtering backend:
 the role installs the package it names and writes `FirewallBackend=<value>` in
-`/etc/firewalld/firewalld.conf`. Left unset, firewalld keeps the backend its
-distribution ships.
+`/etc/firewalld/firewalld.conf`. While it is `null`, firewalld keeps the
+backend its distribution ships. A host can set `null` to undo the value its
+group chose.
 
 Providing firewalld itself is the operator's job — the role only adds its own
 rules on top of it.

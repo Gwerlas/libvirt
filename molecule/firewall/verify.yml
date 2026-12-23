@@ -89,3 +89,26 @@
       loop_control:
         label: "{{ item.item.0 }} {{ item.item.1 }}"
       when: libvirt_firewall_zone is none
+
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+      when: (libvirt_firewall_backend | default('unset')) is none
+
+    - name: Read firewalld's configuration
+      ansible.builtin.slurp:
+        src: /etc/firewalld/firewalld.conf
+      register: _firewalld_conf
+      when: (libvirt_firewall_backend | default('unset')) is none
+
+    # Debian's firewalld package ships FirewallBackend=nftables in its
+    # firewalld.conf, without installing the nftables package: a host the
+    # role left alone has that line and no such package.
+    - name: A host that unset the group's backend installs nothing for it
+      ansible.builtin.assert:
+        that:
+          - "'nftables' not in ansible_facts.packages"
+          - >-
+            (_firewalld_conf.content | b64decode).splitlines()
+            | select('match', 'FirewallBackend=')
+            | list == ['FirewallBackend=nftables']
+      when: (libvirt_firewall_backend | default('unset')) is none

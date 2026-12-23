@@ -1,0 +1,8 @@
+---
+bugfixes:
+  - >-
+    A host that sets ``libvirt_firewall_backend`` to ``null``, to undo the
+    value its group chose, no longer gets a package named ``None`` installed
+    and no longer has the ``FirewallBackend=`` line of
+    ``/etc/firewalld/firewalld.conf`` rewritten
+    (`#34 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/34>`__).

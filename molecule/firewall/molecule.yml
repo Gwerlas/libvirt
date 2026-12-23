@@ -5,7 +5,9 @@ driver:
   name: default
 # Feature scenario: a representative Debian-like + RedHat-like pair is enough.
 # The group asks for the `work` zone; bookworm sets `null` after it and must
-# fall back to firewalld's default zone, while alma9 keeps `work`.
+# fall back to firewalld's default zone, while alma9 keeps `work`. The
+# debian_like group asks for the `nftables` backend, a package the bookworm
+# image lacks; bookworm sets `null` after it and must not get it.
 platforms:
   - name: bookworm
     groups:
@@ -23,9 +25,12 @@ provisioner:
     group_vars:
       all:
         libvirt_firewall_zone: work
+      debian_like:
+        libvirt_firewall_backend: nftables
     host_vars:
       bookworm:
         libvirt_firewall_zone: null
+        libvirt_firewall_backend: null
   playbooks:
     prepare: ../shared/prepare.yml
 verifier:
