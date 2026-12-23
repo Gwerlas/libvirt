@@ -3,15 +3,21 @@
   when: _libvirt_runs_system_wide is undefined
   ansible.builtin.import_tasks: "{{ role_path }}/tasks/facts.yml"
 
-- name: Networks
-  when: libvirt_networks | length > 0
-  ansible.builtin.import_tasks: "{{ role_path }}/tasks/networks.yml"
+- name: Networks and storage pools
   vars:
-    _libvirt_networks: "{{ libvirt_networks }}"
+    _libvirt_uri: "{{ libvirt_uri }}"
+  block:
+    - name: Networks
+      when: libvirt_networks | length > 0
+      ansible.builtin.import_tasks: "{{ role_path }}/tasks/networks.yml"
+      vars:
+        _libvirt_networks: "{{ libvirt_networks }}"
 
-- name: Storage pools
-  when: libvirt_pools | length > 0
-  ansible.builtin.import_tasks: "{{ role_path }}/tasks/pools.yml"
+    - name: Storage pools
+      when: libvirt_pools | length > 0
+      ansible.builtin.import_tasks: "{{ role_path }}/tasks/pools.yml"
+      vars:
+        _libvirt_pools: "{{ libvirt_pools }}"
 
 - name: Volumes
   when: _libvirt_volumes_to_create | length > 0

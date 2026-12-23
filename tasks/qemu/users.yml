@@ -19,9 +19,9 @@
     loop_var: _libvirt_user
   ansible.builtin.include_tasks: "{{ role_path }}/tasks/run-as.yml"
   vars:
-    libvirt_uri: qemu:///session
+    _libvirt_uri: qemu:///session
     _libvirt_task_file: pools.yml
-    libvirt_pools:
+    _libvirt_pools:
       - name: default
         type: dir
         autostart: true

@@ -1,0 +1,10 @@
+---
+bugfixes:
+  - >-
+    A ``libvirt_uri`` given as a ``set_fact``, a role parameter, an
+    ``include_role`` ``vars:`` or ``-e`` no longer sends the default network
+    and the default pool to that URI as root, and a ``libvirt_pools`` given
+    the same way no longer replaces the default pool at
+    ``/var/lib/libvirt/images`` or, with ``-e``, each user's session pool. The
+    values the role works out travel under ``_libvirt_`` names, and
+    ``libvirt_uri`` and ``libvirt_pools`` keep what the user gave.

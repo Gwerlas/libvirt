@@ -26,7 +26,7 @@
         libvirt_remove_default_network
       ansible.builtin.import_tasks: "{{ role_path }}/tasks/networks.yml"
       vars:
-        libvirt_uri: qemu:///system
+        _libvirt_uri: qemu:///system
         _libvirt_networks:
           - name: default
             state: "{{ 'active' if libvirt_active_default_network else 'absent' }}"
@@ -46,8 +46,8 @@
     - name: Default pool
       ansible.builtin.import_tasks: "{{ role_path }}/tasks/pools.yml"
       vars:
-        libvirt_uri: qemu:///system
-        libvirt_pools:
+        _libvirt_uri: qemu:///system
+        _libvirt_pools:
           - name: default
             type: dir
             target:

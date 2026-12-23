@@ -1,2 +1,2 @@
 ---
-_libvirt_runs_system_wide: "{{ (libvirt_uri | split('/') | last) == 'system' }}"
+_libvirt_runs_system_wide: "{{ (_libvirt_uri | default(libvirt_uri) | split('/') | last) == 'system' }}"

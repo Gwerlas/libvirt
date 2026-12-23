@@ -11,6 +11,9 @@
           - name: molecule
             system_daemon: true
 
+        libvirt_networks:
+          - name: isolated
+
         libvirt_pools:
           - name: home-dir
             target:

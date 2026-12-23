@@ -11,6 +11,18 @@
         name: "{{ domain }}"
       register: domain_info
 
+    - name: Read the isolated network on the system daemon
+      community.libvirt.virt_net:
+        command: status
+        name: isolated
+        uri: qemu:///system
+      register: isolated_network
+
+    - name: The isolated network is active on the system daemon
+      ansible.builtin.assert:
+        that:
+          - isolated_network.status == "active"
+
     - name: Read the ACL on the user home
       ansible.builtin.command:
         cmd: getfacl -p /home/molecule

@@ -12,7 +12,7 @@
     name: "{{ _libvirt_pool.name }}"
     xml: "{{ lookup('template', 'pool.xml.j2') }}"
     command: define
-    uri: "{{ libvirt_uri }}"
+    uri: "{{ _libvirt_uri }}"
   loop: "{{ _libvirt_pools_to_create }}"
   loop_control:
     loop_var: _libvirt_pool
@@ -21,7 +21,7 @@
   community.libvirt.virt_pool:
     name: "{{ _libvirt_pool.name }}"
     command: build
-    uri: "{{ libvirt_uri }}"
+    uri: "{{ _libvirt_uri }}"
   loop: "{{ _libvirt_pools_to_create }}"
   loop_control:
     loop_var: _libvirt_pool
