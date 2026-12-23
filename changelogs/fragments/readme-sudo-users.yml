@@ -1,0 +1,5 @@
+---
+trivial:
+  - >-
+    The README says the operator needs sudo as root and as each user of
+    ``libvirt_users``, and gives the sudoers rules that work.

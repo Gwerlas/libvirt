@@ -33,8 +33,29 @@ The Linux base system configured with:
 
 - SSH
 - Python (for Ansible)
-- Sudo
+- Sudo, as root and as each user of `libvirt_users`
 - Package manager ready to use
+
+The role escalates to root. It also becomes each user of `libvirt_users`, for
+the default pool of the `qemu` backend and for the TLS files of an entry that
+sets `ca_file`, `clientcert` or `clientkey`. A sudo rule that allows root alone
+fails the first time the role becomes a user. Two rules work:
+
+```text
+operator ALL=(ALL) ALL
+operator ALL=(root, operator, alice) ALL
+```
+
+The first gives the operator no power beyond root's. The second suits a host
+that lists its users: name root and each user of `libvirt_users`, here
+`operator` and `alice`. When the operator is an entry of the list, as
+[Users](docs/users.md) recommends, name it too: Ansible then runs
+`sudo -u operator`.
+
+To hand its temporary files to an unprivileged user, Ansible needs one of
+`setfacl`, pipelining or `allow_world_readable_tmpfiles`. The role installs
+`acl` when an entry is a user other than the operator, so You set neither of the
+other two. See [Users](docs/users.md).
 
 The `gwerlas.system` role can help You:
 
