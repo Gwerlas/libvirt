@@ -11,8 +11,12 @@
       tags:
         - packages
       block:
+        # The gnome-boxes flags (vars/gentoo-like.yml) make spice[smartcard] need
+        # qemu[smartcard] and qemu[spice] need spice: a first emerge with both
+        # flags loops. Building spice once, before package.use adds `smartcard`,
+        # breaks the loop.
         - name: Packages - Build first spice without smartcard
-          when: "'qemu' in libvirt_backends"
+          when: "'gnome-boxes' in libvirt_install"
           community.general.portage:
             package: app-emulation/spice
             oneshot: true
