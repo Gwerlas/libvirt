@@ -4,19 +4,17 @@
     command: facts
     uri: "{{ _libvirt_uri }}"
 
+- name: Networks - Wanted
+  ansible.builtin.set_fact:
+    _libvirt_wanted_networks: "{{ _libvirt_networks | libvirt_wanted(['absent'], exclude=true) }}"
+
 - name: Networks - Create
   community.libvirt.virt_net:
     name: "{{ _libvirt_network.name }}"
     xml: "{{ lookup('template', 'network.xml.j2') }}"
     command: define
     uri: "{{ _libvirt_uri }}"
-  loop: |
-    {{
-      (
-        (_libvirt_networks | selectattr('state', 'undefined'))
-      + (_libvirt_networks | selectattr('state', 'defined') | selectattr('state', '!=', 'absent'))
-      ) | rejectattr('name', 'in', ansible_facts.libvirt_networks)
-    }}
+  loop: "{{ _libvirt_wanted_networks | rejectattr('name', 'in', ansible_facts.libvirt_networks) }}"
   loop_control:
     loop_var: _libvirt_network
 
@@ -30,13 +28,7 @@
     name: "{{ _libvirt_network.name }}"
     autostart: "{{ _libvirt_network.autostart | default(true) }}"
     uri: "{{ _libvirt_uri }}"
-  loop: |
-    {{
-      (
-        (_libvirt_networks | selectattr('state', 'undefined'))
-      + (_libvirt_networks | selectattr('state', 'defined') | selectattr('state', '!=', 'absent'))
-      )
-    }}
+  loop: "{{ _libvirt_wanted_networks }}"
   loop_control:
     loop_var: _libvirt_network
 

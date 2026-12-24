@@ -29,13 +29,6 @@
         etype: user
         permissions: x
         state: present
-      loop: >-
-        {%- set tp = _libvirt_pool.target.path.split('/') -%}
-        {%- set hl = _libvirt_pool_owner_home.split('/') | length -%}
-        {%- set ns = namespace(out=[]) -%}
-        {%- for i in range(hl, tp | length) -%}
-        {%- set ns.out = ns.out + [tp[:i] | join('/')] -%}
-        {%- endfor -%}
-        {{ ns.out }}
+      loop: "{{ _libvirt_pool.target.path | libvirt_ancestor_dirs(_libvirt_pool_owner_home) }}"
       loop_control:
         loop_var: _libvirt_ancestor_dir

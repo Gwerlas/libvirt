@@ -197,9 +197,14 @@ molecule test -s unknown-backend   # a backend or install part the role lacks is
 
 The `libvirt_units` filter (`filter_plugins/libvirt_units.py`) resolves the
 libvirt daemon layout (monolithic vs modular) from the installed unit files. Its
-logic is plain Python, unit-tested without Ansible:
+logic is plain Python, unit-tested without running a play. The `libvirt_data`
+filters (`filter_plugins/libvirt_data.py`) do the same for the data shaping the
+tasks need, so a Jinja expression that grows long or repeats moves there. Their
+tests import `ansible.errors`, so the unit tests need `ansible-core`
+installed. Run them as the CI job does:
 
 ```sh
+pip install pytest ansible-core
 python -m pytest tests/unit
 ```
 

@@ -4,16 +4,14 @@
     command: facts
     uri: "{{ _libvirt_uri }}"
 
+- name: Pools - Wanted
+  ansible.builtin.set_fact:
+    _libvirt_wanted_pools: "{{ _libvirt_pools | libvirt_wanted(['active', 'present']) }}"
+
 - name: Pools - Create
   ansible.builtin.include_tasks: "{{ role_path }}/tasks/pools/create.yml"
   vars:
-    _libvirt_pools_to_create: |
-      {{
-        (
-          (_libvirt_pools | selectattr('state', 'undefined'))
-        + (_libvirt_pools | selectattr('state', 'defined') | selectattr('state', 'in', ['active', 'present']))
-        ) | rejectattr('name', 'in', ansible_facts.libvirt_pools)
-      }}
+    _libvirt_pools_to_create: "{{ _libvirt_wanted_pools | rejectattr('name', 'in', ansible_facts.libvirt_pools) }}"
 
 - name: Pools - Update facts
   community.libvirt.virt_pool:
@@ -25,13 +23,7 @@
     name: "{{ _libvirt_pool.name }}"
     autostart: "{{ _libvirt_pool.autostart }}"
     uri: "{{ _libvirt_uri }}"
-  loop: |
-    {{
-      (
-        (_libvirt_pools | selectattr('state', 'undefined'))
-      + (_libvirt_pools | selectattr('state', 'defined') | selectattr('state', 'in', ['active', 'present']))
-      ) | selectattr('autostart', 'defined')
-    }}
+  loop: "{{ _libvirt_wanted_pools | selectattr('autostart', 'defined') }}"
   loop_control:
     loop_var: _libvirt_pool
 

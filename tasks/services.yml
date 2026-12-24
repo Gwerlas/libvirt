@@ -12,15 +12,7 @@
   become: true
   notify: Restart dnsmasq service
   vars:
-    _libvirt_dnsmasq_interfaces: |
-      {{
-        ansible_facts.interfaces |
-        map('replace', '-', '_') |
-        reject('search', '^vnet') |
-        map('extract', ansible_facts) |
-        selectattr('type', 'in', libvirt_dnsmasq_interface_types) |
-        map(attribute='device')
-      }}
+    _libvirt_dnsmasq_interfaces: "{{ ansible_facts | libvirt_dnsmasq_interfaces(libvirt_dnsmasq_interface_types) }}"
   block:
     - name: Services - DNSMasq drop-in
       when: _libvirt_dnsmasq_conf_dir | length > 0

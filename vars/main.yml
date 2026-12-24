@@ -8,24 +8,13 @@ _libvirt_packages_to_install: |
 
 _libvirt_system_daemon_users: "{{ libvirt_users | selectattr('system_daemon', 'defined') | selectattr('system_daemon', 'equalto', true) | list }}"
 
+_libvirt_listens_tcp: "{{ libvirt_config | libvirt_listens('tcp') }}"
+_libvirt_listens_tls: "{{ libvirt_config | libvirt_listens('tls') }}"
+
 # A domain's `disks` are a convenience DSL: each non-block disk's backing volume
 # is derived here into a faithful `libvirt_volumes` entry, so it is never declared
 # twice. Block disks back onto an existing device and get no volume.
-_libvirt_volumes_to_create: |
-  {%- set ns = namespace(volumes=libvirt_volumes) -%}
-  {%- for domain in libvirt_domains -%}
-  {%- for disk in domain.disks | default([]) -%}
-  {%- if 'type' not in disk or disk.type == 'volume' -%}
-  {%- set ns.volumes = ns.volumes + [{
-        'name': disk.name,
-        'pool': disk.pool | default('default'),
-        'capacity': disk.capacity | default('10G'),
-        'target': {'format': {'type': disk.format | default(libvirt_default_disk_format)}},
-      }] -%}
-  {%- endif -%}
-  {%- endfor -%}
-  {%- endfor -%}
-  {{ ns.volumes }}
+_libvirt_volumes_to_create: "{{ libvirt_volumes | libvirt_volumes_to_create(libvirt_domains, libvirt_default_disk_format) }}"
 
 # Networking
 # A directory of drop-ins that dnsmasq reads: Debian and Ubuntu start it with

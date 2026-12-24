@@ -4,11 +4,7 @@
 
 - name: Volumes - Create
   ansible.builtin.include_tasks: "{{ role_path }}/tasks/volumes/create.yml"
-  loop: |
-    {{
-      (_libvirt_volumes_to_create | selectattr('state', 'undefined'))
-    + (_libvirt_volumes_to_create | selectattr('state', 'defined') | selectattr('state', '==', 'present'))
-    }}
+  loop: "{{ _libvirt_volumes_to_create | libvirt_wanted(['present']) }}"
   loop_control:
     loop_var: _libvirt_volume
 

@@ -51,7 +51,7 @@
       when:
         - _libvirt_daemon_layout is defined
         - _libvirt_daemon_layout.tls_socket is not none
-        - (libvirt_config.libvirtd.listen_tls | default(0)) | int == 1
+        - _libvirt_listens_tls
       vars:
         _libvirt_listen_socket: "{{ _libvirt_daemon_layout.tls_socket }}"
       ansible.builtin.include_tasks:
@@ -61,7 +61,7 @@
       when:
         - _libvirt_daemon_layout is defined
         - _libvirt_daemon_layout.tcp_socket is not none
-        - (libvirt_config.libvirtd.listen_tcp | default(0)) | int == 1
+        - _libvirt_listens_tcp
       vars:
         _libvirt_listen_socket: "{{ _libvirt_daemon_layout.tcp_socket }}"
       ansible.builtin.include_tasks:
