@@ -42,12 +42,39 @@ _libvirt_use_flags:
     - package: app-emulation/spice
       use:
         - smartcard
+    # Each flag below says what asked for it.
+    - package: net-libs/webkit-gtk
+      use:
+        # REQUIRED_USE any-of ( aqua wayland X ). Wayland, since GNOME 50 has
+        # no X11 session left.
+        - wayland
+    - package: x11-libs/gtk+
+      use:
+        # Dependency of webkit-gtk[wayland].
+        - wayland
+    - package: media-libs/mesa
+      use:
+        # Dependency of gtk+[wayland].
+        - wayland
+    - package: media-libs/gst-plugins-base
+      use:
+        # Dependency of webkit-gtk[gstreamer].
+        - opengl
+    - package: app-crypt/gcr
+      use:
+        # Dependency of gnome-keyring, through virtual/secret-service and
+        # libsecret, which gnome-boxes needs.
+        - gtk
     - package: net-misc/spice-gtk
       use:
         - smartcard
         - usbredir
+        # Dependency of the gnome-boxes ebuild.
+        - vala
     - package: app-emulation/qemu
       use:
+        # REQUIRED_USE virgl? ( opengl ).
+        - opengl
         - smartcard
         - spice
         - usbredir

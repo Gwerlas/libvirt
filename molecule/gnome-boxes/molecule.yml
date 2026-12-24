@@ -1,0 +1,20 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: default
+# The flags under test are in vars/gentoo-like.yml. The build takes hours.
+platforms:
+  - name: gentoo
+    groups:
+      - gentoo
+    # The kernel's OOM killer stopped the webkit-gtk build at 8 GiB, and at
+    # 16 GiB with eight jobs: prepare.yml lowers the jobs of that package.
+    memory: 16
+    vcpus: 8
+provisioner:
+  name: ansible
+  playbooks:
+    prepare: prepare.yml
+verifier:
+  name: ansible

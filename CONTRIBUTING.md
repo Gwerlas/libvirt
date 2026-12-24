@@ -186,6 +186,7 @@ Test each provisioning use-case:
 molecule test -s add-user          # a user who drives the system daemon joins kvm and libvirt
 molecule test -s attached-volume   # extra disk created in a pool and attached
 molecule test -s block-disk        # raw /dev/vdb attached as a block device
+molecule test -s gnome-boxes       # gnome-boxes built on Gentoo only, takes hours
 molecule test -s home-pool         # qemu:///system pool under a user's home, qemu granted traversal
 molecule test -s qemu-user         # domains provisioned over qemu:///session
 molecule test -s firewall          # TCP service and migration range opened on request

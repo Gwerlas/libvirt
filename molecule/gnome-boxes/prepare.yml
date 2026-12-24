@@ -1,0 +1,62 @@
+---
+- name: Refresh packages
+  ansible.builtin.import_playbook: ../shared/prepare.yml
+
+# The cloud image runs a non-desktop profile, so most packages of this
+# scenario carry USE flags that no variant of the official binhost has, and
+# Portage builds them. A GNOME desktop profile is also the real case of
+# gnome-boxes. The profile is a choice of this test baseline, not something
+# the role sets: a host's profile is its operator's.
+#
+# This play comes after the shared prepare because the tree that the
+# image's `make.profile` link names exists only once that prepare has synced
+# it: before, `eselect profile show` prints no profile.
+- name: Set the Portage profile to GNOME on systemd
+  hosts: all
+  become: true
+  tasks:
+    - name: Current Portage profile
+      ansible.builtin.command: eselect profile show
+      register: _profile_show
+      changed_when: false
+
+    - name: The image runs a systemd profile
+      ansible.builtin.assert:
+        that:
+          - "'systemd' in _profile_show.stdout"
+        fail_msg: "The profile is not a systemd one: {{ _profile_show.stdout }}"
+
+    - name: Select the GNOME profile on systemd
+      when: "'desktop/gnome/systemd' not in _profile_show.stdout"
+      ansible.builtin.command: eselect profile set default/linux/amd64/23.0/desktop/gnome/systemd
+      changed_when: true
+
+# A run at 16 GiB and eight jobs had the kernel's OOM killer stop cc1plus
+# at step 3836 of 8909 of webkit-gtk's build. This is a limit of the test
+# VM, not of the role, so it is set here and not in the role.
+- name: Limit the jobs of the webkit-gtk build
+  hosts: all
+  become: true
+  tasks:
+    - name: Portage environment directories exist
+      ansible.builtin.file:
+        path: "/etc/portage/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - env
+        - package.env
+
+    - name: An environment with fewer jobs exists
+      ansible.builtin.copy:
+        dest: /etc/portage/env/molecule-few-jobs.conf
+        content: |
+          MAKEOPTS="-j4 -l4"
+        mode: "0644"
+
+    - name: Webkit-gtk uses it
+      ansible.builtin.copy:
+        dest: /etc/portage/package.env/molecule
+        content: |
+          net-libs/webkit-gtk molecule-few-jobs.conf
+        mode: "0644"

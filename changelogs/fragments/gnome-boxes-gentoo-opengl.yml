@@ -1,0 +1,9 @@
+---
+bugfixes:
+  - >-
+    Installing ``gnome-boxes`` on Gentoo no longer stops on USE flag
+    requirements. The role sets ``opengl`` on ``app-emulation/qemu`` (needed
+    by ``virgl``), ``wayland`` on ``net-libs/webkit-gtk``, ``x11-libs/gtk+``
+    and ``media-libs/mesa``, ``opengl`` on ``media-libs/gst-plugins-base``,
+    ``gtk`` on ``app-crypt/gcr`` and ``vala`` on ``net-misc/spice-gtk``
+    (`#42 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/42>`__).

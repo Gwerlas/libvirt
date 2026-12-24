@@ -1,0 +1,25 @@
+---
+- name: Verify gnome-boxes is installed
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+
+    - name: Read the USE flags the role declared
+      ansible.builtin.slurp:
+        src: /etc/portage/package.use/libvirt
+      register: _package_use
+
+    - name: Qemu got opengl, which its virgl flag requires
+      ansible.builtin.assert:
+        that:
+          - _package_use.content | b64decode is search('(?m)^app-emulation/qemu( \S+)* opengl( |$)')
+
+    - name: GNOME Boxes is installed
+      ansible.builtin.assert:
+        that:
+          - "'gnome-boxes' in ansible_facts.packages"
+          # On Gentoo package_facts keys a package by its name and gives the
+          # category apart.
+          - "ansible_facts.packages['gnome-boxes'][0].category == 'gnome-extra'"
