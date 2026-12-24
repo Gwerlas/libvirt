@@ -138,6 +138,10 @@
             dest: "{{ tmpdir.path }}/{{ item.file }}"
             mode: "0644"
           loop: "{{ cirros_files }}"
+          register: cirros_download
+          until: cirros_download is succeeded
+          retries: 5
+          delay: 10
 
     - name: Tests
       block:
