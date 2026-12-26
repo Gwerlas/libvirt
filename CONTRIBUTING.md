@@ -51,16 +51,15 @@ doubles as the reference for these variables.
 
 The mapping is mechanical :
 
-* an XML element with attributes becomes a dictionary keyed by those attributes
-  (`<bridge name='br0'/>` → `bridge: {name: br0}`) ;
-* an element holding text becomes a scalar, or a dictionary with a named key when
-  it also carries attributes (`<vcpu placement='static'>2</vcpu>` →
-  `vcpu: {placement: static, quantity: 2}`) ;
-* repeated elements become a list named with the plural of the element
-  (`<disk>` → `disks`, `<interface>` → `interfaces`, `<ip>` → `ips`,
-  `<range>` → `ranges`, `<host>` → `hosts`), even when a single occurrence is the
-  common case. Elements already ending in `s` keep their name
-  (`<graphics>` → `graphics`).
+- an XML element with attributes becomes a dictionary keyed by those attributes
+  (`<bridge name='br0'/>` → `bridge: {name: br0}`);
+- an element holding text becomes a scalar, or a dictionary with a named key
+  when it also carries attributes (`<vcpu placement='static'>2</vcpu>` →
+  `vcpu: {placement: static, quantity: 2}`);
+- repeated elements become a list named with the plural of the element (`<disk>`
+  → `disks`, `<interface>` → `interfaces`, `<ip>` → `ips`, `<range>` → `ranges`,
+  `<host>` → `hosts`), even when a single occurrence is the common case.
+  Elements already ending in `s` keep their name (`<graphics>` → `graphics`).
 
 Prefer extending an existing element with a new key over inventing a flat
 `element_attribute` variable, so the format stays predictable and future-proof.
@@ -149,9 +148,9 @@ Requirements
 The Molecule scenarios drive their test VMs through **libvirt** (no Vagrant), so
 you need:
 
-* libvirt + KVM with **nested virtualisation enabled** on the host
-* molecule + molecule-plugins
-* the collections of `requirements.yml`, which Molecule installs into
+- libvirt + KVM with **nested virtualisation enabled** on the host
+- molecule + molecule-plugins
+- the collections of `requirements.yml`, which Molecule installs into
   `.ansible/collections` at the start of each run, at the version that file
   pins. The VMs are created, prepared and destroyed by the playbooks of the
   `gwerlas.system` collection.
