@@ -6,13 +6,13 @@ each entry lets the user run VMs in their own `qemu:///session` and,
 optionally, drive the system daemon and deploy their personal TLS client
 credentials.
 
-| Key             | Description                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `name`          | User name to add to the kvm group                                                                      |
-| `system_daemon` | `true` adds the user to the libvirt group too, to drive `qemu:///system`. Defaults to `false`          |
-| `ca_file`       | Path **on the controller** to the CA certificate, deployed to `~/.pki/cacert.pem`                      |
-| `clientcert`    | Path **on the controller** to the user client certificate, deployed to `~/.pki/libvirt/clientcert.pem` |
-| `clientkey`     | Path **on the controller** to the user client private key, deployed to `~/.pki/libvirt/clientkey.pem`  |
+The keys of an entry are described in the
+[role variables](../README.md#role-variables) of the README.
+
+The certificate files of an entry are read from the controller and deployed to
+the user's home: `ca_file` to `~/.pki/cacert.pem`, `clientcert` to
+`~/.pki/libvirt/clientcert.pem` and `clientkey` to
+`~/.pki/libvirt/clientkey.pem`.
 
 It defaults to `[]`: no user is granted anything, the account Ansible
 connects as included. Each entry gets:

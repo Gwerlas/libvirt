@@ -10,14 +10,8 @@ opens the TLS socket.
 Variables
 ---------
 
-| Variable             | Default | Description                                                                                       |
-| -------------------- | ------- | ------------------------------------------------------------------------------------------------- |
-| `libvirt_config`     | `{}`    | Per-file directives, as `{ <file>: { directive: value } }`, written to `/etc/libvirt/<file>.conf` |
-| `libvirt_ca_file`    | `null`  | Path **on the controller** to the CA certificate to deploy                                        |
-| `libvirt_servercert` | `null`  | Path **on the controller** to the server certificate to deploy                                    |
-| `libvirt_serverkey`  | `null`  | Path **on the controller** to the server private key to deploy                                    |
-| `libvirt_clientcert` | `null`  | Path **on the controller** to the client certificate to deploy                                    |
-| `libvirt_clientkey`  | `null`  | Path **on the controller** to the client private key to deploy                                    |
+The variables are described in the [role variables](../README.md#role-variables)
+of the README.
 
 The TLS files are deployed to the standard libvirt locations:
 

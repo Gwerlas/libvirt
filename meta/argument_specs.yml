@@ -25,6 +25,7 @@ argument_specs:
         description: >-
           Users granted access to libvirt. Every entry gets the kvm group,
           which opens /dev/kvm, and a default pool for its qemu:///session.
+          See docs/users.md for what each entry grants.
         type: list
         elements: dict
         default: []
@@ -113,22 +114,22 @@ argument_specs:
         type: str
         default: null
       libvirt_pools:
-        description: List of storage pools to create.
+        description: List of storage pools to create. See docs/pools.md for the keys of each pool.
         type: list
         elements: dict
         default: []
       libvirt_volumes:
-        description: List of storage volumes to create.
+        description: List of storage volumes to create. See docs/volumes.md for the keys of each volume.
         type: list
         elements: dict
         default: []
       libvirt_networks:
-        description: List of virtual networks to create.
+        description: List of virtual networks to create. See docs/networks.md for the keys of each network.
         type: list
         elements: dict
         default: []
       libvirt_domains:
-        description: List of domains (virtual machines) to create.
+        description: List of domains (virtual machines) to create. See docs/domains.md for the keys of each domain.
         type: list
         elements: dict
         default: []
@@ -176,22 +177,22 @@ argument_specs:
         type: str
         default: qemu:///system
       libvirt_networks:
-        description: List of virtual networks to create.
+        description: List of virtual networks to create. See docs/networks.md for the keys of each network.
         type: list
         elements: dict
         default: []
       libvirt_pools:
-        description: List of storage pools to create.
+        description: List of storage pools to create. See docs/pools.md for the keys of each pool.
         type: list
         elements: dict
         default: []
       libvirt_volumes:
-        description: List of storage volumes to create.
+        description: List of storage volumes to create. See docs/volumes.md for the keys of each volume.
         type: list
         elements: dict
         default: []
       libvirt_domains:
-        description: List of domains (virtual machines) to create.
+        description: List of domains (virtual machines) to create. See docs/domains.md for the keys of each domain.
         type: list
         elements: dict
         default: []

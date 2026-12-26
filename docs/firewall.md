@@ -1,12 +1,9 @@
 Firewall
 ========
 
-| Variable                     | Default   | Description                                               |
-| ---------------------------- | --------- | --------------------------------------------------------- |
-| `libvirt_manage_firewall`    | `true`    | Whether to manage firewalld rules                         |
-| `libvirt_firewall_migration` | `false`   | Whether to open the live migration data port range        |
-| `libvirt_firewall_zone`      | `null`    | Firewalld zone to use; `null` is firewalld's default zone |
-| `libvirt_firewall_backend`   | `null`    | Firewalld packet filtering backend to install and select  |
+The firewall variables (`libvirt_manage_firewall`, `libvirt_firewall_migration`,
+`libvirt_firewall_zone` and `libvirt_firewall_backend`) are documented in [role
+variables](../README.md#role-variables) of the README.
 
 With no variable set, the role opens nothing. When `libvirt_manage_firewall` is
 `true`, it enables:

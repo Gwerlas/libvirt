@@ -96,40 +96,15 @@ You can filter on some specific tasks using this tags:
 Role Variables
 --------------
 
-### Installation
-
-| Variable                            | Default                                 | Description                                                                          |
-| ----------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
-| `libvirt_backends`                  | `[qemu]`                                | List of backends to install                                                          |
-| `libvirt_install`                   | `[libvirtd, clients]`                   | Components to install (`libvirtd`, `clients`, `virt-manager`, `gnome-boxes`, `qemu`) |
-| `libvirt_users`                     | `[]`                                    | Users granted libvirt access (see [users][])                                         |
-| `libvirt_retries`                   | `2`                                     | Number of retries for package installation                                           |
-| `libvirt_dnsmasq_management_method` | `auto`                                  | DNSMasq management: `auto`, `bind`, `disable`, or `none`                             |
-| `libvirt_dnsmasq_interface_types`   | `[ether]`                               | Interface types for DNSMasq to listen on (when method is `bind`)                     |
-
-### Configuration
-
-| Variable         | Default | Description                                                                                       |
-| ---------------- | ------- | ------------------------------------------------------------------------------------------------- |
-| `libvirt_config` | `{}`    | Per-file directives, as `{ <file>: { directive: value } }`, written to `/etc/libvirt/<file>.conf` |
+Every variable is documented once, in [meta/argument_specs.yml][argument-specs],
+with its type, default and choices. To read them on a host, run
+`ansible-doc -t role gwerlas.libvirt`. It lists the three entry points, `main`
+first, each with its own variables. Add `-e provision` or `-e facts` to show
+one entry point alone. The guides under [Documentation](#documentation) describe
+how the variables of each feature work together.
 
 Enabling TLS on the daemon (certificates, socket, per-user access, rotation) is
 covered in the [TLS][] guide, and the firewalld rules in the [firewall][] one.
-
-### Provisioning
-
-| Variable                         | Default                                    | Description                                             |
-| -------------------------------- | ------------------------------------------ | ------------------------------------------------------- |
-| `libvirt_pools`                  | `[]`                                       | List of storage pools to create (see [pools][])         |
-| `libvirt_volumes`                | `[]`                                       | List of storage volumes to create (see [volumes][])     |
-| `libvirt_networks`               | `[]`                                       | List of virtual networks to create (see [networks][])   |
-| `libvirt_domains`                | `[]`                                       | List of virtual machines to create (see [domains][])    |
-| `libvirt_default_disk_format`    | `qcow2`                                    | Default disk image format for volumes and domains       |
-| `libvirt_default_keymap`         | `en-us`                                    | Default keymap for VNC graphics                         |
-| `libvirt_default_cpu`            | `{mode: host-model}`                       | Default CPU configuration for domains                   |
-| `libvirt_uri`                    | `qemu:///system`                           | Default libvirt connection URI                          |
-| `libvirt_remove_default_network` | `false`                                    | Remove libvirt's `default` network                      |
-| `libvirt_active_default_network` | `{{ not libvirt_remove_default_network }}` | Keep libvirt's `default` network active                 |
 
 Documentation
 -------------
@@ -195,3 +170,4 @@ License
 [volumes]: https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/blob/main/docs/volumes.md
 [networks]: https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/blob/main/docs/networks.md
 [domains]: https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/blob/main/docs/domains.md
+[argument-specs]: https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/blob/main/meta/argument_specs.yml
