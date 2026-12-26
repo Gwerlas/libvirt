@@ -204,7 +204,7 @@ tests import `ansible.errors`, so the unit tests need `ansible-core`
 installed. Run them as the CI job does:
 
 ```sh
-pip install pytest ansible-core
+pip install --requirement .gitlab/ci/unit-requirements.txt
 python -m pytest tests/unit
 ```
 
