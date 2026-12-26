@@ -144,8 +144,13 @@ in the [changelog][].
 Dependencies
 ------------
 
-Be sure to have the `community.libvirt >= 2.0` installad on your system,
-or present in your `requirements.yml`.
+Install these collections on your system, or list them in your
+`requirements.yml`:
+
+- `community.libvirt`, version 2.0 or later;
+- `community.general`, version 8.2.0 or later;
+- `ansible.posix`, with no version floor set. The role uses its `firewalld` and
+  `acl` modules.
 
 Example Playbook
 ----------------
