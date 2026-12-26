@@ -83,6 +83,9 @@ Tags
 
 You can filter on some specific tasks using this tags:
 
+- `packages`: Install the packages of the backends in `libvirt_backends` and of
+  the parts of the project `libvirt_install` names
+- `firewall`: Manage the firewalld services, ports and backend
 - `provision`: Provision resources only
 - `users`: Set users environment and permissions (groups, per-user resources and
   TLS credentials)
