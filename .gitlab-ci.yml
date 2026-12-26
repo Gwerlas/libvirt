@@ -18,11 +18,11 @@ workflow:
     - if: $CI_COMMIT_BRANCH
 
 lint:
-  image: gwerlas/ansible-lint
+  image: docker.io/gwerlas/ansible-lint:26.11.1
   script: ansible-lint
 
 unit:
-  image: python:3
+  image: docker.io/library/python:3.15.3
   before_script:
     - pip install --quiet pytest ansible-core
   script: python -m pytest tests/unit
@@ -37,7 +37,7 @@ unit:
           - tests/**/*
 
 changelog:
-  image: python:3.13
+  image: docker.io/library/python:3.13.18
   before_script:
     - pip install --quiet --requirement .gitlab/ci/requirements.txt
   script:
@@ -56,7 +56,7 @@ changelog:
 
 shellcheck:
   image:
-    name: koalaman/shellcheck-alpine:v0.10.0
+    name: docker.io/koalaman/shellcheck-alpine:v0.10.0
     entrypoint: [""]
   script: shellcheck jobs/*
   rules:
@@ -69,14 +69,14 @@ shellcheck:
           - jobs/**/*
 
 changelog-release:
-  image: python:3.13
+  image: docker.io/library/python:3.13.18
   script: jobs/changelog-release
   rules:
     - if: $CI_COMMIT_TAG
 
 import:
   stage: deploy
-  image: gwerlas/ansible
+  image: docker.io/gwerlas/ansible:14.7.0
   needs: [changelog-release]
   script: jobs/import
   rules:
