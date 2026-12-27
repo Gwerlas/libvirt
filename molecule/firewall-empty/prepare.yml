@@ -1,0 +1,17 @@
+---
+- name: Refresh packages
+  ansible.builtin.import_playbook: ../shared/prepare.yml
+
+# A port the operator opened by hand in the zone, which an empty inventory
+# must leave alone.
+- name: Open a port of the operator's
+  hosts: all
+  become: true
+  tasks:
+    - name: Open a port
+      ansible.posix.firewalld:
+        port: 8080/tcp
+        state: enabled
+        zone: "{{ libvirt_firewall_zone }}"
+        immediate: true
+        permanent: true

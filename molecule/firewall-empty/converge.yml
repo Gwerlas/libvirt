@@ -1,0 +1,5 @@
+---
+- name: Converge a host with an empty inventory
+  hosts: all
+  roles:
+    - role: gwerlas.libvirt

@@ -189,7 +189,7 @@ molecule test -s gnome-boxes       # gnome-boxes built on Gentoo only, takes hou
 molecule test -s home-pool         # qemu:///system pool under a user's home, qemu granted traversal
 molecule test -s qemu-user         # domains provisioned over qemu:///session
 molecule test -s firewall          # TCP service and migration range opened on request
-molecule test -s stale-ports       # empty inventory opens no port, mistyped range closed
+molecule test -s firewall-empty    # empty inventory opens no port
 molecule test -s tls               # libvirtd TLS config, certs and TLS socket
 molecule test -s unknown-backend   # a backend or install part the role lacks is refused before any change
 ```

@@ -1,0 +1,15 @@
+---
+removed_features:
+  - >-
+    The role no longer closes ``19215-49152/tcp``, the mistyped migration
+    range that 0.3.0 to 0.6.2 opened instead of the real one. It may still be
+    open, even on a host that 0.8.0 to 0.10.0 converged: they closed it only
+    with ``libvirt_manage_firewall`` on, in the zone they managed, and missed
+    it where the real range was open too, since firewalld then lists the two
+    as ``19215-49215/tcp``. Read the ports with
+    ``firewall-cmd --permanent [--zone=<zone>] --list-ports``. For
+    ``19215-49152/tcp``, run
+    ``firewall-cmd --permanent [--zone=<zone>] --remove-port=19215-49152/tcp``.
+    For ``19215-49215/tcp``, remove ``19215-49151/tcp`` the same way: the
+    migration range stays open. Then run ``firewall-cmd --reload``.
+    (`#15 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/15>`__)

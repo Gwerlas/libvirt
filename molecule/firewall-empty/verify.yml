@@ -1,5 +1,5 @@
 ---
-- name: Verify an empty inventory opens nothing and only the stale range was closed
+- name: Verify an empty inventory opens nothing and leaves the operator's port
   hosts: all
   become: true
   gather_facts: false
@@ -17,7 +17,7 @@
       register: _zone
       changed_when: false
 
-    - name: Neither the libvirt service nor the migration range is open, the operator's port remains
+    - name: The operator's port is the only TCP one open, and no libvirt service is
       ansible.builtin.assert:
         that:
           # firewall-cmd prefixes the list with a notice when the default zone
@@ -25,7 +25,7 @@
           - >-
             item.stdout.split() | select('match', '^[0-9-]+/tcp$') | sort == ['8080/tcp']
             if item.item.1 == 'ports'
-            else 'libvirt' not in item.stdout.split()
+            else item.stdout.split() | intersect(['libvirt', 'libvirt-tls']) == []
         success_msg: "{{ item.item.0 }} {{ item.item.1 }}: {{ item.stdout }}"
         fail_msg: "{{ item.item.0 }} {{ item.item.1 }} are {{ item.stdout }}"
       loop: "{{ _zone.results }}"

@@ -21,8 +21,8 @@ With no variable set, the role opens nothing. When `libvirt_manage_firewall` is
   to the host works without further tuning, whatever the control transport.
 
 The role does not close the `libvirt` service or the migration range an earlier
-run opened, the stale range below being its only exception. A host converged by
-a version that opened them on every run keeps them until you close them:
+run opened. A host converged by a version that opened them on every run keeps
+them until you close them:
 
 ```sh
 firewall-cmd --permanent --remove-service=libvirt
@@ -32,14 +32,6 @@ firewall-cmd --reload
 
 Add `--zone=<zone>` to the first two commands when `libvirt_firewall_zone`
 names a zone.
-
-Earlier versions opened `19215-49152/tcp` instead of the migration range. On a
-host where that entry is still in firewalld's permanent configuration, the role
-removes it, and only it, from the zone it manages, then reloads firewalld and
-prints a warning naming the host; a check run reports the removal and says the
-entry would be closed. A host without the entry sees nothing. This cleanup goes
-away in 1.0.0, so run the role once on every host that predates 0.7.0 before
-upgrading to 1.0.0.
 
 Set `libvirt_firewall_backend` to pick firewalld's packet filtering backend:
 the role installs the package it names and writes `FirewallBackend=<value>` in
