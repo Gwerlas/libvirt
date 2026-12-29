@@ -19,7 +19,9 @@ workflow:
 
 lint:
   image: docker.io/gwerlas/ansible-lint:26.11.1
-  script: ansible-lint
+  script:
+    - galaxy-from-git requirements.yml ~/.ansible
+    - ansible-lint
 
 markdownlint:
   image:

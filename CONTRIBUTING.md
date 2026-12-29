@@ -222,6 +222,10 @@ does:
 CI_COMMIT_TAG=0.8.0 jobs/changelog-release
 ```
 
+The CI `lint` job installs the collections of `requirements.yml` from Git
+(GitHub/GitLab) rather than Ansible Galaxy, using `galaxy-from-git`, so it does
+not depend on Galaxy's availability.
+
 Publishing to Galaxy
 --------------------
 
