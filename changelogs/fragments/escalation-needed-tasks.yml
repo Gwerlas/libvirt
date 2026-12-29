@@ -1,0 +1,6 @@
+---
+trivial:
+  - >-
+    The role escalates on each task that needs root, no longer on blocks that
+    also held reads and includes
+    (`#21 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/21>`__).

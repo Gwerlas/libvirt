@@ -20,6 +20,7 @@
   check_mode: false
 
 - name: Listen socket - Free the socket set on the monolithic daemon
+  become: true
   when:
     - not _libvirt_daemon_layout.modular
     - _libvirt_listen_socket_state.stdout != 'active'
@@ -28,6 +29,7 @@
     state: stopped
 
 - name: Listen socket - Enable and start
+  become: true
   ansible.builtin.systemd_service:
     name: "{{ _libvirt_listen_socket }}"
     state: started
@@ -35,6 +37,7 @@
   notify: Restart libvirt service
 
 - name: Listen socket - Bring the monolithic daemon back to serve the socket
+  become: true
   when: not _libvirt_daemon_layout.modular
   ansible.builtin.systemd_service:
     name: libvirtd.service

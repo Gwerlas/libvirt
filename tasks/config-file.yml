@@ -1,5 +1,6 @@
 ---
 - name: Set directives in {{ _libvirt_config_file.key }}
+  become: true
   ansible.builtin.lineinfile:
     path: /etc/libvirt/{{ _libvirt_config_file.key }}.conf
     line: >-

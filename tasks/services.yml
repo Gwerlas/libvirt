@@ -83,7 +83,6 @@
 
 - name: Services - Systemd
   when: ansible_facts.service_mgr == 'systemd'
-  become: true
   block:
     - name: Services - List installed libvirt units  # noqa command-instead-of-module
       # The layout needs the sockets as well as the services, and service_facts
@@ -110,6 +109,7 @@
         - ssl
 
     - name: Services - Enable and start
+      become: true
       ansible.builtin.systemd:
         name: "{{ _libvirt_unit }}"
         state: started

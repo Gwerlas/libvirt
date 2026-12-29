@@ -4,6 +4,7 @@
     - ca
   block:
     - name: TLS CA daemon directory
+      become: true
       ansible.builtin.file:
         path: "{{ _libvirt_ca_dest_file | dirname }}"
         state: directory
@@ -14,6 +15,7 @@
         selevel: "{{ _libvirt_tls_client_side | default(false) | ternary(omit, 's0') }}"
 
     - name: TLS CA daemon file
+      become: true
       ansible.builtin.copy:
         src: "{{ _libvirt_ca_src_file }}"
         dest: "{{ _libvirt_ca_dest_file }}"

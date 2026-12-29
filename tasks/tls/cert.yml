@@ -10,6 +10,7 @@
     - ssl
   block:
     - name: TLS Server certificate directories
+      become: true
       ansible.builtin.file:
         path: "{{ _libvirt_pki_dir }}"
         state: directory
@@ -26,6 +27,7 @@
         loop_var: _libvirt_pki_dir
 
     - name: TLS Server certificate files
+      become: true
       ansible.builtin.copy:
         src: "{{ _libvirt_pki_file.src }}"
         dest: "{{ _libvirt_pki_file.dest }}"
