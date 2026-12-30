@@ -10,9 +10,9 @@ change, and they are the ones most easily skipped:
   message or a merge request holds a given reason; the handbook page it links
   holds the deletion tests that decide. Run them on what you produced, before
   calling a change ready.
-- **Submit your changes** — a change arrives with its scenario and its
-  documentation in the same commit, and an issue is referenced from the commit
-  body and nowhere else.
+- **Submit your changes** — what a change arrives with in the same commit
+  (scenario, documentation, changelog fragment), and where it references the
+  issue.
 
 No rule is restated here, on purpose: a second copy of a rule is a rule that
 will diverge from the first.
