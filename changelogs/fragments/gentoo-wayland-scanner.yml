@@ -1,0 +1,8 @@
+---
+bugfixes:
+  - >-
+    Installing ``gnome-boxes`` on Gentoo no longer stops at
+    ``net-misc/spice-gtk`` when ``dev-util/wayland-scanner`` is missing. The
+    role installs the tool first, for ``virt-manager`` and ``clients`` too,
+    which can build the same package
+    (`#46 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/46>`__).

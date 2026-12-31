@@ -24,6 +24,21 @@
           until: _libvirt_spice_build.failed == false
           retries: "{{ libvirt_retries }}"
 
+        # spice-gtk 0.42-r4 needs wayland-scanner to configure under the wayland
+        # flag that the desktop profiles set, and its ebuild does not declare
+        # it. Not oneshot: emerge --depclean would remove the tool, and the
+        # rebuild of spice-gtk would fail again. Remove this task once Gentoo's
+        # ebuild declares it: https://bugs.gentoo.org/989667
+        - name: Packages - Install the Wayland scanner for spice-gtk
+          when: >-
+            'clients' in libvirt_install or 'gnome-boxes' in libvirt_install
+            or 'virt-manager' in libvirt_install
+          community.general.portage:
+            package: dev-util/wayland-scanner
+          register: _libvirt_wayland_scanner_install
+          until: _libvirt_wayland_scanner_install.failed == false
+          retries: "{{ libvirt_retries }}"
+
         - name: Packages - Portage configuration
           ansible.builtin.template:
             src: "{{ _libvirt_portage_dir }}.j2"
