@@ -147,6 +147,18 @@ Install and configure libvirt on a node:
 Provisioning resources, enabling TLS and live-migrating domains are covered in the
 [documentation](#documentation) above.
 
+Dry run
+-------
+
+A dry run (`ansible-playbook --check`) is for a host the role already set up. It
+shows what a run would change there. On a host without libvirt, the dry run may
+fail: some steps read what the packages install, and a dry run installs nothing.
+
+A dry run does not cover every resource added to the inventory since the last
+run. A new domain makes it fail at `Domains - Autostart`, and a new pool at
+`Pools - Refresh` when the inventory has volumes, because neither is defined yet.
+A new volume is not shown.
+
 Limitations
 -----------
 

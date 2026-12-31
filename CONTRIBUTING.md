@@ -260,9 +260,9 @@ molecule destroy -s <scenario>               # when you are done
 ```
 
 Prefer it to running `create` / `converge` / `verify` by hand. `molecule test
---help` prints the sequence those three leave out, idempotence included, and
-this role's defects live there — a daemon reconfigured twice is exactly what a
-second converge catches.
+--help` prints the sequence those three leave out, idempotence included (the
+`default` scenario adds a `check` step after it), and this role's defects live
+there — a daemon reconfigured twice is exactly what a second converge catches.
 
 Supporting a new distribution / version
 ---------------------------------------

@@ -59,3 +59,20 @@ provisioner:
     prepare: ../shared/prepare.yml
 verifier:
   name: ansible
+scenario:
+  # Molecule's default sequence, plus `check`: a dry run of the host that
+  # converge set up.
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge
+    - idempotence
+    - check
+    - side_effect
+    - verify
+    - cleanup
+    - destroy

@@ -93,6 +93,7 @@
         cmd: systemctl list-unit-files --no-legend --type=service,socket
       register: _libvirt_unit_files
       changed_when: false
+      check_mode: false
       # Also selected by the `ca`/`ssl` tags: a tagged cert/CA update reruns this
       # detection so the restart handler has the daemons to restart.
       tags:

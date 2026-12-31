@@ -1,0 +1,7 @@
+---
+bugfixes:
+  - >-
+    A dry run (``--check``) now reads the installed libvirt units on systemd
+    hosts. Before, it found none, and silently skipped the steps that enable
+    and start them and that open the TLS or TCP listen socket
+    (`#16 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/16>`__).

@@ -17,6 +17,7 @@
   register: _libvirt_listen_socket_state
   changed_when: false
   failed_when: false
+  check_mode: false
 
 - name: Listen socket - Free the socket set on the monolithic daemon
   when:
