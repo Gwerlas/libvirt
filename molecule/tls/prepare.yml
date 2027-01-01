@@ -8,8 +8,6 @@
 - name: Generate test TLS certificates
   hosts: localhost
   gather_facts: false
-  vars:
-    certdir: /tmp/molecule-libvirt-tls
   tasks:
     - name: Certificate directory
       ansible.builtin.file:
@@ -29,14 +27,24 @@
           -out {{ certdir }}/cacert.pem -subj "/CN=Molecule Test CA"
         creates: "{{ certdir }}/cacert.pem"
 
+    # The server certificate carries `localhost`, the name the verification
+    # connects to, in its subject alternative names. `denied` is a second client
+    # the same CA signs: the daemon refuses it by its name alone.
     - name: Entity keys and certificates
       ansible.builtin.shell:
+        executable: /bin/bash
         cmd: |
-          set -e
-          openssl genrsa -out {{ certdir }}/{{ item }}key.pem 2048
-          openssl req -new -key {{ certdir }}/{{ item }}key.pem -out {{ certdir }}/{{ item }}.csr -subj "/CN=molecule-{{ item }}"
-          openssl x509 -req -days 3650 -in {{ certdir }}/{{ item }}.csr -CA {{ certdir }}/cacert.pem -CAkey {{ certdir }}/cakey.pem -CAcreateserial -out {{ certdir }}/{{ item }}cert.pem
-        creates: "{{ certdir }}/{{ item }}cert.pem"
+          set -eo pipefail
+          openssl genrsa -out {{ certdir }}/{{ item.name }}key.pem 2048
+          openssl req -new -key {{ certdir }}/{{ item.name }}key.pem -out {{ certdir }}/{{ item.name }}.csr -subj "/CN=molecule-{{ item.name }}"
+          printf '%s\n' "{{ item.extensions }}" | openssl x509 -req -days 3650 -in {{ certdir }}/{{ item.name }}.csr -CA {{ certdir }}/cacert.pem -CAkey {{ certdir }}/cakey.pem -CAcreateserial -extfile /dev/stdin -out {{ certdir }}/{{ item.name }}cert.pem
+        creates: "{{ certdir }}/{{ item.name }}cert.pem"
       loop:
-        - server
-        - client
+        - name: server
+          extensions: subjectAltName={{ tls_server_names }}
+        - name: client
+          extensions: basicConstraints=CA:FALSE
+        - name: denied
+          extensions: basicConstraints=CA:FALSE
+      loop_control:
+        label: "{{ item.name }}"

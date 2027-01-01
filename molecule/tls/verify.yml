@@ -1,47 +1,96 @@
 ---
-- name: Verify libvirt TLS configuration and certificates
+- name: Verify that a TLS client reaches the daemon
   hosts: all
   gather_facts: false
+  vars:
+    tls_uri: qemu+tls://{{ tls_host }}/system
+    denied_dir: /home/molecule/denied-pki
   tasks:
-    - name: Read libvirtd.conf
-      become: true
-      ansible.builtin.slurp:
-        src: /etc/libvirt/libvirtd.conf
-      register: libvirtd_conf
-
-    - name: Check libvirt is operational after the config change and restart
-      become: true
+    # The client certificate is the one the role installed for the user, and the
+    # CA is the host's, as libvirt does not read the user's one (see #48).
+    - name: A client the role set up reaches the daemon over TLS
       ansible.builtin.command:
-        cmd: virsh -c qemu:///system version
+        argv:
+          - virsh
+          - --connect
+          - "{{ tls_uri }}"
+          - version
       changed_when: false
 
-    - name: Check the libvirt TLS port is listening
-      become: true
-      ansible.builtin.wait_for:
-        port: 16514
-        timeout: 30
+    - name: Make a directory for a second client
+      ansible.builtin.file:
+        path: "{{ denied_dir }}"
+        state: directory
+        mode: "0700"
 
-    - name: Stat the deployed files
-      become: true
-      ansible.builtin.stat:
-        path: "{{ item }}"
-      register: tls_files
+    - name: Put a second client, signed by the same CA, in the user's home
+      ansible.builtin.copy:
+        src: "{{ certdir }}/{{ item.src }}"
+        dest: "{{ denied_dir }}/{{ item.dest }}"
+        mode: "{{ item.mode }}"
       loop:
-        - /etc/pki/CA/cacert.pem
-        - /etc/pki/libvirt/servercert.pem
-        - /etc/pki/libvirt/private/serverkey.pem
-        - /etc/pki/libvirt/clientcert.pem
-        - /home/molecule/.pki/libvirt/clientcert.pem
-        - /home/molecule/.pki/cacert.pem
+        - src: cacert.pem
+          dest: cacert.pem
+          mode: "0444"
+        - src: deniedcert.pem
+          dest: clientcert.pem
+          mode: "0444"
+        - src: deniedkey.pem
+          dest: clientkey.pem
+          mode: "0400"
 
-    - name: TLS assertions
+    - name: A client the daemon's allowed list leaves out is refused
+      ansible.builtin.command:
+        argv:
+          - virsh
+          - --connect
+          - "{{ tls_uri }}?pkipath={{ denied_dir }}"
+          - version
+      register: _denied
+      changed_when: false
+      failed_when: false
+
+    # The text is the daemon closing the connection. A wrong pkipath or an
+    # unreadable key fails too, but with another text.
+    - name: The daemon closed the connection of the second client
       ansible.builtin.assert:
         that:
-          - "'listen_tls = 1' in (libvirtd_conf.content | b64decode)"
-          - "'unix_sock_rw_perms = \"0750\"' in (libvirtd_conf.content | b64decode)"
-          - tls_files.results | map(attribute='stat.exists') | min
-        success_msg: libvirtd TLS config and all certificates were deployed
-        fail_msg: "missing: {{ tls_files.results | rejectattr('stat.exists') | map(attribute='item') | list }}"
+          - _denied.rc != 0
+          - _denied.stderr is search('Unable to read TLS confirmation')
+        success_msg: "{{ _denied.stderr_lines | last }}"
+        fail_msg: "virsh ended with {{ _denied.rc }}: {{ _denied.stderr }}"
+
+    - name: Read firewalld's default zone
+      become: true
+      ansible.builtin.command:
+        argv:
+          - firewall-cmd
+          - --get-default-zone
+      register: _default_zone
+      changed_when: false
+
+    - name: Read the services of the zone
+      become: true
+      ansible.builtin.command:
+        argv: >-
+          {{ ['firewall-cmd']
+          + (['--permanent'] if item == 'permanent' else [])
+          + ['--zone=' ~ _default_zone.stdout, '--list-services'] }}
+      loop:
+        - permanent
+        - runtime
+      register: _services
+      changed_when: false
+
+    # A connection from the host to itself does not go through the firewall.
+    - name: The firewall lets the TLS service in
+      ansible.builtin.assert:
+        that: "'libvirt-tls' in item.stdout.split()"
+        success_msg: "{{ item.item }} services: {{ item.stdout }}"
+        fail_msg: "{{ item.item }} services are {{ item.stdout }}"
+      loop: "{{ _services.results }}"
+      loop_control:
+        label: "{{ item.item }}"
 
     - name: Stat the per-user client key
       become: true

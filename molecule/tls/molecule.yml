@@ -58,6 +58,16 @@ platforms:
     vcpus: 8
 provisioner:
   name: ansible
+  inventory:
+    group_vars:
+      all:
+        # Read by prepare.yml, converge.yml and verify.yml. The directory is new
+        # so that a controller keeps no older certificate without `localhost`.
+        certdir: /tmp/molecule-libvirt-tls-san
+        # The names the server certificate carries, and the one verify.yml
+        # connects to.
+        tls_server_names: DNS:molecule-server,DNS:localhost
+        tls_host: localhost
   playbooks:
     prepare: prepare.yml
 verifier:
