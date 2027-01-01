@@ -190,9 +190,27 @@ molecule test -s home-pool         # qemu:///system pool under a user's home, qe
 molecule test -s qemu-user         # domains provisioned over qemu:///session
 molecule test -s firewall          # TCP service and migration range opened on request
 molecule test -s firewall-empty    # empty inventory opens no port
-molecule test -s tls               # libvirtd TLS config, certs and TLS socket
+molecule test -s tls               # a TLS client reaches the daemon, another is refused
 molecule test -s unknown-backend   # a backend or install part the role lacks is refused before any change
 ```
+
+No pipeline runs these scenarios: they need nested virtualisation. Each promise
+below is guarded by a run on a workstation and by nothing else, so run the
+scenario of the promise your change touches before you submit it:
+
+| Scenario          | Promise only a workstation run guards                                   |
+| ----------------- | ----------------------------------------------------------------------- |
+| `default`         | An empty inventory changes almost nothing; the CirrOS block boots a VM  |
+| `add-user`        | Group membership, the session pool, policykit on Gentoo                 |
+| `attached-volume` | A volume created in a pool is attached to the domain                    |
+| `block-disk`      | A raw block device is attached to the domain                            |
+| `firewall`        | The services and the migration range are open in the zone               |
+| `firewall-empty`  | An empty inventory opens no port                                        |
+| `gnome-boxes`     | GNOME Boxes builds on Gentoo                                            |
+| `home-pool`       | qemu reaches a pool under a user's home                                 |
+| `qemu-user`       | Domains are provisioned over `qemu:///session`                          |
+| `tls`             | A TLS client reaches the daemon, another is refused, the firewall opens |
+| `unknown-backend` | A backend or install part the role lacks is refused before any change   |
 
 The `libvirt_units` filter (`filter_plugins/libvirt_units.py`) resolves the
 libvirt daemon layout (monolithic vs modular) from the installed unit files. Its
