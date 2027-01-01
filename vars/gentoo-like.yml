@@ -34,8 +34,18 @@ _libvirt_use_flags:
     - package: app-emulation/libvirt
       use:
         - bash-completion
+    # Each flag below says what asked for it.
+    - package: net-misc/spice-gtk
+      use:
+        # Dependency of virt-manager[gui].
+        - usbredir
+    - package: net-dns/dnsmasq
+      use:
+        # Dependency of libvirt[virt-network].
+        - script
     - package: net-libs/gnutls
       use:
+        # Dependency of swtpm, which libvirt[qemu] needs.
         - pkcs11
         - tools
   gnome-boxes:
@@ -87,9 +97,20 @@ _libvirt_use_flags:
       use:
         - virtfs
   virt-manager:
+    # Each flag below says what asked for it.
     - package: net-misc/spice-gtk
       use:
+        # Dependency of virt-manager[gui].
         - usbredir
+    - package: net-dns/dnsmasq
+      use:
+        # Dependency of libvirt[virt-network].
+        - script
+    - package: net-libs/gnutls
+      use:
+        # Dependency of swtpm, which libvirt[qemu] needs.
+        - pkcs11
+        - tools
 
 _libvirt_packages:
   libvirtd:

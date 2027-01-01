@@ -1,0 +1,8 @@
+---
+bugfixes:
+  - >-
+    Installing ``clients`` or ``virt-manager`` on Gentoo with a desktop profile
+    no longer stops on USE flag requirements. The role sets ``usbredir`` on
+    ``net-misc/spice-gtk``, ``script`` on ``net-dns/dnsmasq``, and ``pkcs11``
+    and ``tools`` on ``net-libs/gnutls``
+    (`#47 <https://gitlab.com/yoanncolin/ansible/roles/libvirt/-/issues/47>`__).
