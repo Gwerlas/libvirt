@@ -162,11 +162,6 @@
             dest: /test/cirros/
             mode: "0644"
 
-        - name: Get vars
-          ansible.builtin.import_role:
-            name: gwerlas.libvirt
-            tasks_from: facts
-
         - name: Grant access to libvirt
           ansible.builtin.file:
             path: /test/cirros/
@@ -194,8 +189,7 @@
                 --boot kernel=/test/cirros/kernel,initrd=/test/cirros/initramfs,kernel_args="console=/dev/ttyS0 ds=nocloud"
                 --import
                 --noautoconsole
-          register: result
-          changed_when: "'Domain creation completed.' in result.stdout"
+          changed_when: false
 
         - name: Check that CirrOS is running
           become: true
